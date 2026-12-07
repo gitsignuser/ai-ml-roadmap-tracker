@@ -1,0 +1,1531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI/ML Path — Knowledge &amp; Competency System</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧭%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8edf0;--card:#fff;--ink:#16252d;--mut:#546770;--line:#b9c6cd;--ok:#16252d;--okt:#fff;
+  --soft:#f4f7f9;--warn:#9a5b13;--warn-bg:#fef3c7;--badge-bg:#eef2f5;--good:#1f6f4a;--good-bg:#dcfce7;
+  --backdrop:rgba(10,18,23,.52);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121b20;--card:#1b2a31;--ink:#e6eef1;--mut:#95a8b1;--line:#3a4d56;--ok:#e6eef1;--okt:#121b20;
+    --soft:#162228;--warn:#fbbf24;--warn-bg:#422006;--badge-bg:#23353e;--good:#4ade80;--good-bg:#052e16;
+    --backdrop:rgba(4,9,12,.68);
+    color-scheme:dark
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121b20;--card:#1b2a31;--ink:#e6eef1;--mut:#95a8b1;--line:#3a4d56;--ok:#e6eef1;--okt:#121b20;
+  --soft:#162228;--warn:#fbbf24;--warn-bg:#422006;--badge-bg:#23353e;--good:#4ade80;--good-bg:#052e16;
+  --backdrop:rgba(4,9,12,.68);
+  color-scheme:dark
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input,select,textarea{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:7px 10px}
+:focus-visible{outline:3px solid var(--k,#4b4fa3);outline-offset:2px}
+header{padding:26px 24px 8px;max-width:1320px;margin:0 auto}
+.top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(30px,5vw,46px);line-height:1;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 16px;max-width:78ch}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.prog{flex:1 1 340px;min-width:260px}
+.track{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.fill{height:100%;background:var(--ink);width:0;transition:width .4s}
+.stat{font-size:13px;color:var(--mut);margin-top:5px}
+.seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 12px;font-weight:600;font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ghost{border:1.5px solid var(--line);background:none;border-radius:8px;padding:7px 12px;color:var(--mut);font-size:14px}
+.ghost:hover{border-color:var(--ink);color:var(--ink)}
+#q{flex:1 1 240px}
+main{max-width:1320px;margin:0 auto;padding:8px 24px 72px}
+h2{font-size:19px;margin:28px 0 10px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sec-sub{font-size:13px;font-weight:400;color:var(--mut)}
+
+/* Workspace Nav Tabs */
+.ws-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;border-bottom:1.5px solid var(--line);padding-bottom:10px}
+.ws-tab{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;font-weight:600;font-size:13.5px}
+.ws-tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ws-panel[hidden]{display:none}
+
+/* Study Next Cards */
+#next{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.rec{text-align:left;background:var(--card);border:1.5px solid var(--ink);border-left:8px solid var(--k);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.rec-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--k)}
+.rec b{display:block;font-size:16.5px}
+.rec span{color:var(--mut);font-size:13px}
+.empty{color:var(--mut);margin:0}
+
+/* Roadmap Tree */
+.scroll{overflow-x:auto;padding-bottom:14px;margin:0 -24px;padding-left:24px;padding-right:24px}
+#tree{position:relative;display:inline-block;min-width:100%}
+#edges{position:absolute;inset:0;pointer-events:none}
+.cols{position:relative;display:flex;gap:46px;align-items:flex-start}
+.col{width:214px;flex:none;display:flex;flex-direction:column;gap:11px}
+.col h3{margin:0 0 2px;font-size:13px;font-weight:700;color:var(--mut);border-bottom:2px solid var(--k);padding-bottom:6px;display:flex;justify-content:space-between}
+.n{position:relative;text-align:left;background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--k);border-radius:10px;padding:10px 12px;width:100%;transition:transform .12s,box-shadow .15s}
+.n:hover{transform:translateY(-1px)}
+.n b{display:block;font-size:14px;line-height:1.25;padding-right:22px}
+.n small{display:block;color:var(--mut);margin-top:3px;font-size:12px}
+.n.ready{border-color:var(--ink);border-left-color:var(--k);box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 22%,transparent)}
+.n.locked{border-style:dashed;opacity:.62}
+.n.done{background:var(--ok);color:var(--okt);border-color:var(--ok)}
+.n.done small{color:inherit;opacity:.82}
+.n.done::after{content:"✓";position:absolute;right:10px;top:8px;font-weight:800}
+.n.dim{opacity:.2}
+.n.hl{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 35%,transparent)}
+.rv{position:absolute;right:10px;bottom:8px;font-style:normal;font-weight:700;color:var(--warn)}
+.n.done .rv{color:inherit}
+.later{font-style:italic}
+.dt{letter-spacing:1px;font-size:10px;margin-left:4px}
+
+@media (max-width:760px){
+  .scroll{overflow-x:visible;margin:0;padding:0}
+  #tree{display:block}
+  #edges{display:none}
+  .cols{flex-direction:column;gap:22px}
+  .col{width:100%}
+}
+
+/* Backdrop & Drawer */
+#backdrop{position:fixed;inset:0;background:var(--backdrop);z-index:19;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+#backdrop.open{opacity:1;visibility:visible;transition-delay:0s}
+#dr{position:fixed;top:0;right:0;bottom:0;width:min(510px,100%);background:var(--card);border-left:2px solid var(--ink);padding:calc(20px + env(safe-area-inset-top,0px)) 22px 32px;transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility 0s .25s;overflow:auto;z-index:20;box-shadow:-10px 0 32px rgba(0,0,0,.2)}
+#dr.open{transform:none;visibility:visible;transition-delay:0s}
+#dr h2{margin:0 0 4px;font-size:23px;display:block}
+#dr p{margin:6px 0}
+.prereq-box{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:13.5px}
+.prereq-box ul{margin:5px 0 0;padding-left:18px;list-style:disc}
+.prereq-box li{display:list-item;border:0;padding:2px 0;margin:0}
+#dr fieldset{border:0;padding:0;margin:14px 0}
+#dr legend{font-weight:700;padding:0;margin-bottom:6px;font-size:14.5px}
+#dr label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:14px}
+.res-list{padding:0;list-style:none;margin:8px 0 16px}
+.res-item{border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:8px;background:var(--soft)}
+.res-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.res-top a{color:inherit;font-weight:700;text-decoration:none}
+.res-top a:hover{text-decoration:underline}
+.res-badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.badge{font-size:11px;color:var(--mut);border:1px solid var(--line);background:var(--card);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.badge.ok-b{color:var(--good);background:var(--good-bg);border-color:transparent;font-weight:700}
+.badge.warn-b{color:var(--warn);background:var(--warn-bg);border-color:transparent;font-weight:700}
+.res-desc{font-size:12.5px;color:var(--mut);margin-top:4px}
+#dr textarea{width:100%;min-height:92px;resize:vertical;margin:6px 0 12px}
+.act{width:100%;padding:11px;border-radius:9px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;margin-top:8px}
+.act.undo{background:none;color:var(--ink)}
+.x{float:right;background:none;border:0;font-size:24px;line-height:1}
+
+/* Panels, Grids, Tables & Cards */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px}
+.panel h3{margin:0 0 12px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tl{list-style:none;padding:0;margin:0 0 12px}
+.tl-card{border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:9px;background:var(--soft)}
+.tl-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tl-title{flex:1;font-weight:600;overflow-wrap:anywhere}
+.chip{border:1.5px solid var(--ink);border-radius:12px;background:var(--card);padding:2px 9px;font-size:12px;font-weight:700}
+.lvl-tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--badge-bg);border:1px solid var(--line)}
+.x2{background:none;border:0;color:var(--mut);font-size:18px;padding:0 4px}
+.tl-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mut)}
+.tl-meta label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.tl-notes{width:100%;margin-top:6px;font-size:12.5px;padding:6px 8px}
+.tl-area{width:100%;margin-top:6px;font-size:12.5px;padding:6px 8px;min-height:64px;resize:vertical}
+.add{display:flex;gap:8px;flex-wrap:wrap}.add input,.add select{flex:1 1 140px}
+
+.tbl-wrap{overflow-x:auto}
+table.data-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.data-tbl th,table.data-tbl td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.data-tbl th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);background:var(--soft)}
+.bar-mini{height:8px;border-radius:4px;background:var(--line);overflow:hidden;min-width:80px;margin-top:4px}
+.bar-mini>i{display:block;height:100%;background:var(--ink)}
+
+/* Backup & Toast */
+.bbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+details{margin-top:28px}summary{cursor:pointer;font-weight:700}
+#bt{width:100%;min-height:90px;font:12px/1.3 monospace;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;display:none;gap:10px;align-items:center;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+#toast.show{display:flex}
+#toast button{background:none;border:1.5px solid var(--bg);color:var(--bg);border-radius:7px;padding:3px 9px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app-shell">
+<header>
+  <div class="top-row">
+    <div>
+      <h1>AI/ML path</h1>
+      <p class="sub">Personal AI/ML knowledge, engineering &amp; research competency system. Separates topic completion from competency milestones, uses confidence-aware local revision scheduling, and tracks portfolios, experiments, research notes, interviews, and spaced recall.</p>
+    </div>
+    <button class="ghost" id="themeBtn" aria-label="Toggle color theme">Theme: Auto</button>
+  </div>
+  <div class="bar">
+    <div class="prog">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="stat" id="stat" aria-live="polite"></div>
+      <div class="stat" id="comp"></div>
+    </div>
+    <div class="seg" role="group" aria-label="Curriculum Track">
+      <button id="t-core" aria-pressed="true">Core Career</button>
+      <button id="t-intern" aria-pressed="false">Internship Route</button>
+      <button id="t-ft" aria-pressed="false">Full-Time Prep</button>
+      <button id="t-mle" aria-pressed="false">ML Engineering</button>
+      <button id="t-res" aria-pressed="false">AI Research</button>
+      <button id="t-all" aria-pressed="false">Full Library</button>
+    </div>
+    <span id="rz"></span>
+  </div>
+  <div class="bar" style="margin-top:14px">
+    <input id="q" type="search" placeholder="Search topics, subtopics, or resources…" aria-label="Search topics">
+    <select id="f" aria-label="Filter topics">
+      <option value="all">All topics</option>
+      <option value="ready">Ready to start (strict prereqs met)</option>
+      <option value="done">Completed</option>
+      <option value="rev">Due / confidence-flagged for revision</option>
+      <option value="impl">Not yet implemented</option>
+      <option value="unapplied">Not yet applied in project</option>
+    </select>
+    <select id="g" aria-label="Filter by column">
+      <option value="all">All columns</option>
+      <option value="0">01 Foundations</option>
+      <option value="1">02 Toolkit &amp; Data Eng</option>
+      <option value="2">03 ML Core &amp; Theory</option>
+      <option value="3">04 Build &amp; Methodology</option>
+      <option value="4">05 Specialize &amp; GenAI</option>
+      <option value="5">06 Ship, Safety &amp; Research</option>
+    </select>
+    <button class="ghost" id="rf" hidden>Reset filters</button>
+  </div>
+
+  <nav class="ws-tabs" role="tablist" aria-label="Workspace modules">
+    <button class="ws-tab" role="tab" id="tab-map" aria-selected="true" data-ws="map">Curriculum &amp; Portfolio</button>
+    <button class="ws-tab" role="tab" id="tab-research" aria-selected="false" data-ws="research">Research Notebook</button>
+    <button class="ws-tab" role="tab" id="tab-exp" aria-selected="false" data-ws="exp">Experiment Tracker</button>
+    <button class="ws-tab" role="tab" id="tab-skills" aria-selected="false" data-ws="skills">Skills → Projects</button>
+    <button class="ws-tab" role="tab" id="tab-iv" aria-selected="false" data-ws="iv">Interview Tracker</button>
+    <button class="ws-tab" role="tab" id="tab-srs" aria-selected="false" data-ws="srs">Spaced Repetition (SRS)</button>
+  </nav>
+</header>
+
+<main>
+  <!-- WORKSPACE 1: CURRICULUM & PORTFOLIO -->
+  <section class="ws-panel" id="ws-map" role="tabpanel" aria-labelledby="tab-map">
+    <h2>Study &amp; practice next <span class="sec-sub">Weights revision dates, low confidence ratings, unfinished exercises, and high-leverage unlocked topics</span></h2>
+    <div id="next"></div>
+
+    <h2>Curriculum map <span class="sec-sub">Solid border = strict prereqs met · Dashed border = strict prereqs pending · Hover/focus to highlight strict, recommended &amp; advanced math links</span></h2>
+    <div class="scroll">
+      <div id="tree">
+        <svg id="edges" aria-hidden="true"></svg>
+        <div class="cols" id="cols"></div>
+      </div>
+    </div>
+
+    <h2>Projects &amp; research portfolio <span class="sec-sub">L1 Exercises → L2 Applied Systems → L3 Research &amp; Production</span></h2>
+    <div class="two">
+      <section class="panel">
+        <h3>Projects &amp; Deliverables</h3>
+        <ul class="tl" id="t-p"></ul>
+        <div class="add">
+          <select id="lvl-p" aria-label="Project level">
+            <option value="L1">L1: Exercise</option>
+            <option value="L2" selected>L2: Applied System</option>
+            <option value="L3">L3: Research/Prod</option>
+          </select>
+          <input id="i-p" placeholder="Project title, problem statement, or repo…" aria-label="New project">
+          <button class="ghost" data-a="a" data-k="p">Add</button>
+        </div>
+      </section>
+      <section class="panel">
+        <h3>Papers &amp; Reproductions</h3>
+        <ul class="tl" id="t-r"></ul>
+        <div class="add">
+          <select id="lvl-r" aria-label="Paper difficulty">
+            <option value="Foundational">Foundational</option>
+            <option value="Intermediate" selected>Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+          <input id="i-r" placeholder="Paper title, arXiv ID, or experiment…" aria-label="New paper">
+          <button class="ghost" data-a="a" data-k="r">Add</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 2: RESEARCH NOTEBOOK -->
+  <section class="ws-panel" id="ws-research" role="tabpanel" aria-labelledby="tab-research" hidden>
+    <h2>Research notebook <span class="sec-sub">Paper summaries, key equations, hypotheses, experiment observations, citations &amp; open questions</span></h2>
+    <div class="panel">
+      <h3>Add Research Entry</h3>
+      <div class="add" style="margin-bottom:10px">
+        <select id="rn-spec" aria-label="Research specialization">
+          <option value="Theoretical ML">Theoretical ML</option>
+          <option value="Deep Learning Theory">Deep Learning Theory</option>
+          <option value="Probabilistic ML">Probabilistic ML</option>
+          <option value="RL Research">RL Research</option>
+          <option value="CV Research">CV Research</option>
+          <option value="NLP Research">NLP Research</option>
+          <option value="AI Alignment &amp; Interpretability">AI Alignment &amp; Interpretability</option>
+          <option value="Methodology &amp; Reproducibility">Methodology &amp; Reproducibility</option>
+        </select>
+        <input id="rn-title" placeholder="Paper / topic title or hypothesis…" aria-label="Research title">
+        <input id="rn-cite" placeholder="Citation / arXiv / BibTeX key…" aria-label="Citation">
+        <button class="ghost" id="rn-add">Add entry</button>
+      </div>
+      <div class="two">
+        <div>
+          <label for="rn-eq" class="stat" style="display:block">Key Equations / Formalism</label>
+          <textarea id="rn-eq" class="tl-area" placeholder="Loss, objective, bound, or architecture formulation…"></textarea>
+        </div>
+        <div>
+          <label for="rn-hyp" class="stat" style="display:block">Hypothesis, Findings &amp; Reproduction Ideas</label>
+          <textarea id="rn-hyp" class="tl-area" placeholder="Core claim, ablation idea, failure mode, or follow-up experiment…"></textarea>
+        </div>
+      </div>
+    </div>
+    <ul class="tl" id="rn-list" style="margin-top:16px"></ul>
+  </section>
+
+  <!-- WORKSPACE 3: EXPERIMENT TRACKER -->
+  <section class="ws-panel" id="ws-exp" role="tabpanel" aria-labelledby="tab-exp" hidden>
+    <h2>Experiment tracker <span class="sec-sub">Experiment IDs, datasets, hyperparameters, baselines, primary metrics &amp; conclusions</span></h2>
+    <div class="panel">
+      <h3>Log Experiment Run</h3>
+      <div class="add" style="margin-bottom:8px">
+        <input id="ex-id" placeholder="ID (e.g., EXP-014)" aria-label="Experiment ID" style="max-width:130px">
+        <input id="ex-ds" placeholder="Dataset / split / benchmark…" aria-label="Dataset">
+        <input id="ex-hp" placeholder="Hyperparams (lr, batch, model, seed)…" aria-label="Hyperparameters">
+        <input id="ex-base" placeholder="Baseline score…" aria-label="Baseline">
+        <input id="ex-met" placeholder="Run metric (mean ± std)…" aria-label="Metric">
+      </div>
+      <div class="add">
+        <input id="ex-conc" placeholder="Conclusion, error slice observation & next ablation…" aria-label="Conclusion">
+        <button class="ghost" id="ex-add">Log run</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h3>Recorded Runs</h3>
+      <div class="tbl-wrap">
+        <table class="data-tbl">
+          <thead>
+            <tr><th>ID</th><th>Dataset</th><th>Hyperparameters</th><th>Baseline</th><th>Metric</th><th>Conclusion</th><th></th></tr>
+          </thead>
+          <tbody id="ex-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 4: SKILLS TO PROJECTS MAPPING -->
+  <section class="ws-panel" id="ws-skills" role="tabpanel" aria-labelledby="tab-skills" hidden>
+    <h2>Skills-to-project competency mapping <span class="sec-sub">Links every curriculum module to concrete evidence across L1 exercises, L2 systems, and L3 research/production</span></h2>
+    <div class="panel">
+      <div class="tbl-wrap">
+        <table class="data-tbl">
+          <thead>
+            <tr><th>Module</th><th>Column</th><th>Status &amp; Milestones</th><th>Evidence Projects &amp; Exercises</th><th>Assign Evidence</th></tr>
+          </thead>
+          <tbody id="sk-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 5: INTERVIEW COMPETENCY TRACKER -->
+  <section class="ws-panel" id="ws-iv" role="tabpanel" aria-labelledby="tab-iv" hidden>
+    <h2>Interview competency tracker <span class="sec-sub">DSA, SQL, Statistics, ML Theory, Python, ML System Design &amp; Practical Case Studies</span></h2>
+    <div class="three" id="iv-grid"></div>
+  </section>
+
+  <!-- WORKSPACE 6: SPACED REPETITION SYSTEM -->
+  <section class="ws-panel" id="ws-srs" role="tabpanel" aria-labelledby="tab-srs" hidden>
+    <h2>Spaced repetition system (SRS) <span class="sec-sub">Periodic recall for formulas, definitions, derivations, algorithms &amp; system trade-offs using local dates</span></h2>
+    <div class="panel">
+      <h3>Add Recall Card</h3>
+      <div class="add">
+        <select id="srs-cat" aria-label="Card category">
+          <option value="Formula">Formula</option>
+          <option value="Definition">Definition</option>
+          <option value="Derivation">Derivation</option>
+          <option value="Algorithm">Algorithm</option>
+          <option value="Concept">Concept</option>
+        </select>
+        <input id="srs-front" placeholder="Prompt / question / equation name…" aria-label="Card prompt">
+        <input id="srs-back" placeholder="Answer / derivation outline / key intuition…" aria-label="Card answer">
+        <button class="ghost" id="srs-add">Add card</button>
+      </div>
+    </div>
+    <div id="srs-due-summary" class="stat" style="margin:12px 0"></div>
+    <ul class="tl" id="srs-list"></ul>
+  </section>
+
+  <!-- BACKUP & RESTORE -->
+  <details id="bk">
+    <summary>Backup &amp; restore (Strict schema-validated JSON + IndexedDB mirror)</summary>
+    <p class="sub">State is persisted to both <code>localStorage</code> and <code>IndexedDB</code>. Exports and imports validate schema version, types, and bounds strictly.</p>
+    <textarea id="bt" spellcheck="false" aria-label="Backup data"></textarea>
+    <div class="bbar">
+      <button class="ghost" id="rb">Restore from text</button>
+      <button class="ghost" id="dl">Download JSON</button>
+      <label class="ghost" for="ul" style="margin:0">Import JSON</label>
+      <input id="ul" type="file" accept="application/json,.json" hidden>
+      <span id="bm" aria-live="polite"></span>
+    </div>
+  </details>
+</main>
+</div>
+
+<div id="backdrop" aria-hidden="true"></div>
+<aside id="dr" role="dialog" aria-modal="true" aria-labelledby="dr-title"></aside>
+<div id="toast" role="status" aria-live="polite"><span id="tm"></span><button id="tu">Undo</button></div>
+
+<script>
+const K=['#2f6f73','#3d7a3a','#4b4fa3','#b7791f','#8e3b6e','#b5483a'];
+const H=['01 Foundations','02 Toolkit & Data Eng','03 ML Core & Theory','04 Build & Methodology','05 Specialize & GenAI','06 Ship, Safety & Research'];
+const LB={P:'Primary',R:'Reference',A:'Advanced',X:'Practical'};
+const SS={
+  p:['Idea','Spec & Data','Building','Eval & Error Analysis','Deployed/Done'],
+  r:['To read','Pass 1-2','Read','Reproducing','Reproduced']
+};
+const IV_DOMAINS=[
+  {id:'dsa',name:'DSA & Algorithms',target:35,desc:'Arrays, trees, graphs, DP, heaps, complexity'},
+  {id:'sql',name:'SQL & Data Modeling',target:25,desc:'Window functions, CTEs, joins, query plans, schemas'},
+  {id:'stats',name:'Statistics & Experimentation',target:20,desc:'Hypothesis testing, A/B design, power, causal inference'},
+  {id:'mlt',name:'ML Theory & Modeling',target:25,desc:'Bias-variance, loss functions, trees, boosting, regularization'},
+  {id:'py',name:'Python & Vectorization',target:15,desc:'NumPy/Pandas manipulation, clean code, debugging'},
+  {id:'sys',name:'ML System Design',target:15,desc:'Features, training/serving, latency, drift, scale'},
+  {id:'case',name:'Practical Case Studies',target:12,desc:'End-to-end framing, metrics, error slices, business impact'}
+];
+
+/*
+  Node schema:
+  id, c, t, w, tracks,
+  p: strict prerequisites
+  sp: recommended/soft prerequisites
+  ap: advanced mathematical prerequisites
+  pw: rationale
+  d: description
+  s: semicolon-delimited subtopics
+  r: resources [title, url, role, format, cost, diff, desc]
+*/
+const N=[
+  // COLUMN 0: FOUNDATIONS
+  {id:'py',c:0,t:'Python & scientific stack',w:2,tracks:['core','intern','ft','mle','res'],p:[],sp:[],ap:[],pw:'Core implementation language for every ML library, pipeline, and experiment.',
+   d:'Modern Python, OOP, type hints, testing, profiling, and scientific computing essentials.',
+   s:'Core Python & OOP;Iterators, generators & decorators;Type hints & dataclasses;Pytest & debugging;Virtual environments & packaging;Jupyter & SciPy',
+   r:[
+     ['CS50 Python (Harvard)','https://cs50.harvard.edu/python/','X','Course','Free','Beginner','Hands-on exercises covering functions, files, OOP, and unit tests.'],
+     ['Python Crash Course (Matthes)','https://nostarch.com/python-crash-course-3rd-edition','P','Book','Paid','Beginner','Structured introduction with practical software projects.'],
+     ['Fluent Python (Ramalho)','https://www.oreilly.com/library/view/fluent-python-2nd/9781492056348/','R','Book','Paid','Intermediate','Deep reference on Python data model, concurrency, and idiomatic patterns.']
+   ]},
+  {id:'la',c:0,t:'Linear algebra & matrix calculus',w:3,tracks:['core','intern','ft','mle','res'],p:[],sp:[],ap:[],pw:'Embeddings, attention, PCA, and neural network layers are all matrix operations.',
+   d:'Vectors, transformations, decompositions, numerical linear algebra, and matrix derivatives.',
+   s:'Vectors, matrices & tensors;Rank, basis & linear independence;Eigenvalues & eigenvectors;Orthogonality & projections;SVD, QR & LU decompositions;Positive definite matrices;Matrix calculus & Jacobians;Numerical linear algebra & conditioning',
+   r:[
+     ['Mathematics for Machine Learning (Deisenroth et al.)','https://mml-book.github.io/','P','Book','Free','Intermediate','Chapters 2–5 cover linear algebra, analytic geometry, and matrix calculus for ML.'],
+     ['MIT 18.06 Linear Algebra','https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/','X','Course','Free','Intermediate','Full lecture series and problem sets by Gilbert Strang.'],
+     ['3Blue1Brown: Essence of Linear Algebra','https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab','X','Video','Free','Beginner','Geometric intuition for transformations, determinants, and eigenvectors.'],
+     ['Numerical Linear Algebra (Trefethen & Bau)','','A','Book','Paid','Advanced','Essential for floating-point stability, SVD algorithms, and conditioning.']
+   ]},
+  {id:'prob',c:0,t:'Probability & statistics',w:3,tracks:['core','intern','ft','mle','res'],p:[],sp:[],ap:[],pw:'Loss functions, uncertainty, Bayesian inference, statistical inference, and A/B testing rely on probability.',
+   d:'Distributions, expectation, Bayes theorem, estimators, statistical inference, experimental design, and stochastic processes.',
+   s:'Conditional probability & Bayes;Random variables, PMF/PDF/CDF;Expectation, variance & covariance;Common distributions;LLN & Central Limit Theorem;Statistical inference, MLE & MAP;Bayesian inference & conjugate priors;Experimental design & hypothesis tests;Markov chains & stochastic processes',
+   r:[
+     ['Introduction to Probability (Blitzstein & Hwang)','https://projects.iq.harvard.edu/stat110/home','P','Book','Free','Intermediate','Rigorous, intuitive probability textbook with worked problems.'],
+     ['Harvard Statistics 110','https://stat110.hsites.harvard.edu/','X','Course','Free','Intermediate','Video lectures accompanying Blitzstein & Hwang.'],
+     ['Statistical Rethinking (McElreath)','','R','Book','Paid','Intermediate','Intuitive Bayesian modeling and causal inference framing.'],
+     ['All of Statistics (Wasserman)','','R','Book','Paid','Advanced','Concise bridge from probability to statistical inference and ML.']
+   ]},
+  {id:'calc',c:0,t:'Calculus & optimization',w:3,tracks:['core','intern','ft','mle','res'],p:[],sp:['la'],ap:['la'],pw:'Training models means minimizing objectives via gradient-based optimizers and differential equations.',
+   d:'Multivariable derivatives, chain rule, Fourier analysis, differential equations, convexity, and optimization.',
+   s:'Partial derivatives & gradients;Chain rule & autodiff graphs;Taylor approximations & Fourier basics;Ordinary & differential equations intro;Convex sets & convex functions;Gradient descent, SGD & momentum;Adam, AdamW & learning rate schedules;Lagrange multipliers, KKT & duality',
+   r:[
+     ['Convex Optimization (Boyd & Vandenberghe)','https://web.stanford.edu/~boyd/cvxbook/','P','Book','Free','Advanced','Gold standard reference for convex sets, duality, and optimization algorithms.'],
+     ['MIT 18.02 Multivariable Calculus','https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/','X','Course','Free','Intermediate','Foundational gradients, Jacobians, and constrained optimization.'],
+     ['Numerical Optimization (Nocedal & Wright)','','R','Book','Paid','Advanced','Reference for quasi-Newton methods (L-BFGS), line search, and trust regions.']
+   ]},
+  {id:'disc',c:0,t:'Discrete maths & info theory',w:2,tracks:['ft','res'],p:[],sp:['py','prob'],ap:[],pw:'Proofs, algorithm complexity, graph structures, and entropy underpin ML theory and compression.',
+   d:'Proof techniques, combinatorics, graph theory, Shannon entropy, and information theory.',
+   s:'Logic, induction & proof techniques;Combinatorics & recurrences;Graph algorithms & spectral graph theory;Shannon entropy & mutual information;Cross-entropy & KL divergence;Rate-distortion & coding theory',
+   r:[
+     ['Mathematics for Computer Science (Lehman et al.)','https://courses.csail.mit.edu/6.042/spring18/mcs.pdf','P','Book','Free','Intermediate','MIT 6.042 textbook on discrete math, proofs, and graphs.'],
+     ['Elements of Information Theory (Cover & Thomas)','','R','Book','Paid','Advanced','Definitive reference on entropy, KL divergence, and channel capacity.']
+   ]},
+  {id:'mathadv',c:0,t:'Analysis, numerical & research math',w:4,tracks:['res'],p:[],sp:['la','prob','calc'],ap:['la','prob','calc','disc'],pw:'Provides mathematical rigor for proofs, numerical methods, ODEs, Fourier analysis, and theoretical ML.',
+   d:'Real analysis, measure-theoretic probability, numerical methods, differential equations, Fourier analysis, and proofs.',
+   s:'Mathematical proof techniques;Real analysis, metric spaces & measure intro;Numerical methods & quadrature/ODE solvers;Differential equations & dynamical systems;Fourier analysis & spectral methods;Optimization theory & game/decision theory',
+   r:[
+     ['Understanding Analysis (Abbott)','','P','Book','Paid','Intermediate','Accessible introduction to rigorous real analysis and proof writing.'],
+     ['Numerical Analysis (Burden & Faires)','','R','Book','Paid','Intermediate','Numerical root-finding, interpolation, quadrature, and ODE methods.'],
+     ['Data-Driven Science and Engineering (Brunton & Kutz)','https://databookuw.com/','A','Book','Free','Advanced','Connects dynamical systems, SVD, Fourier/spectral methods, and ML.']
+   ]},
+
+  // COLUMN 1: TOOLKIT & DATA ENG
+  {id:'np',c:1,t:'NumPy & scientific computing',w:1,tracks:['core','intern','ft','mle','res'],p:['py'],sp:['la'],ap:[],pw:'Eliminates slow Python loops and mirrors tensor broadcasting and numerical routines.',
+   d:'N-dimensional arrays, broadcasting rules, memory strides, and vectorized linear algebra & FFT.',
+   s:'Arrays, dtypes & memory layout;Indexing, slicing & masks;Broadcasting rules;Vectorized reductions;np.linalg, np.fft & einsum',
+   r:[
+     ['NumPy User Guide','https://numpy.org/doc/stable/user/','X','Docs','Free','Beginner','Official quickstart and broadcasting tutorials.']
+   ]},
+  {id:'pd',c:1,t:'Pandas, Polars & visualization',w:1,tracks:['core','intern','ft','mle'],p:['py'],sp:[],ap:[],pw:'Real-world datasets are messy; tabular manipulation and visual EDA catch errors before modeling.',
+   d:'Tabular data cleaning, joins, time-series indexing, and exploratory plotting.',
+   s:'Data loading & schema inspection;Missing values & outliers;GroupBy, window & pivot operations;Joins & reshaping;Matplotlib, Seaborn & visual storytelling',
+   r:[
+     ['Python for Data Analysis (McKinney)','https://wesmckinney.com/book/','P','Book','Free','Beginner','Practical guide to Pandas and NumPy data wrangling.'],
+     ['Matplotlib Tutorials','https://matplotlib.org/stable/tutorials/index.html','X','Docs','Free','Beginner','Official plotting and multi-panel figure guides.']
+   ]},
+  {id:'sql',c:1,t:'Advanced SQL & databases',w:2,tracks:['core','intern','ft','mle'],p:['py'],sp:[],ap:[],pw:'Analytical SQL, window functions, and query plans are core skills for data science and ML pipelines.',
+   d:'Analytical SQL, window functions, CTEs, schema modeling, indexing, and query execution plans.',
+   s:'CTEs, recursive queries & set ops;Window functions (RANK, LAG/LEAD, rolling frames);Query plans, EXPLAIN ANALYZE & indexing;Relational & dimensional schema design;Transactions, ACID & storage basics',
+   r:[
+     ['PostgreSQL Documentation','https://www.postgresql.org/docs/','X','Docs','Free','Intermediate','Reference for SQL syntax, window functions, and EXPLAIN ANALYZE.'],
+     ['Designing Data-Intensive Applications (Kleppmann)','','P','Book','Paid','Intermediate','Essential reading on storage engines, replication, and distributed data.']
+   ]},
+  {id:'ds',c:1,t:'Data science, causal & BI',w:3,tracks:['core','ft'],p:['pd'],sp:['prob','sql'],ap:[],pw:'Supports near-term Data Science goals with statistical modeling, A/B testing, causal inference, BI, and storytelling.',
+   d:'Statistical modeling, A/B testing, causal inference, forecasting, BI dashboards, business analytics, and data storytelling.',
+   s:'Statistical modeling & regression diagnostics;Experimental design & A/B testing;Causal inference (DAGs, DiD, matching, IV);Forecasting & time-series analysis;Business intelligence, KPIs & dashboarding;Data storytelling, executive framing & case studies',
+   r:[
+     ['Practical Statistics for Data Scientists (Bruce et al.)','https://www.oreilly.com/library/view/practical-statistics-for/9781492032939/','P','Book','Paid','Beginner','Applied statistical workflows for data science.'],
+     ['Causal Inference: The Mixtape (Cunningham)','https://mixtape.scunning.com/','A','Book','Free','Intermediate','Accessible introduction to causal graphs, DiD, and matching.'],
+     ['Storytelling with Data (Knaflic)','','X','Book','Paid','Beginner','Communicating analytical insights clearly to decision-makers.']
+   ]},
+  {id:'dataeng',c:1,t:'Data & distributed pipelines',w:2,tracks:['ft','mle'],p:['sql','py'],sp:['se'],ap:[],pw:'Production ML fails often due to broken ingestion, schema drift, or leaky batch/stream pipelines.',
+   d:'ETL/ELT workflows, lakehouses, distributed processing (Spark), orchestration, streaming, and data quality.',
+   s:'ETL vs ELT & warehouse/lakehouse tables;Distributed processing with Apache Spark;Workflow orchestration (Airflow/Prefect);Streaming ingestion (Kafka);Data contracts & quality validation',
+   r:[
+     ['Fundamentals of Data Engineering (Reis & Housley)','','P','Book','Paid','Intermediate','End-to-end architecture for ingestion, storage, and transformation.'],
+     ['Apache Spark Documentation','https://spark.apache.org/docs/latest/','X','Docs','Free','Intermediate','Official PySpark and Spark SQL guides.']
+   ]},
+  {id:'se',c:1,t:'Software & systems engineering',w:3,tracks:['core','intern','ft','mle','res'],p:['py'],sp:[],ap:[],pw:'Reproducible ML and systems work require software engineering plus OS, networking, memory, and architecture basics.',
+   d:'Git, testing, APIs/backends, OS internals, memory management, networking, concurrency, and computer architecture.',
+   s:'Git, testing, CI & backend/API design;Linux CLI, shell & Linux internals;OS processes, threads, scheduling & memory;Computer architecture, caches & networking;Distributed & parallel computing basics;Profiling, debugging & performance tuning',
+   r:[
+     ['The Pragmatic Programmer (Hunt & Thomas)','','P','Book','Paid','Beginner','Timeless engineering habits for maintainable software.'],
+     ['Missing Semester of Your CS Education (MIT)','https://missing.csail.mit.edu/','X','Course','Free','Beginner','Practical mastery of shell, Git, debugging, and profiling.'],
+     ['Operating Systems: Three Easy Pieces (OSTEP)','https://pages.cs.wisc.edu/~remzi/OSTEP/','P','Book','Free','Intermediate','Accessible systems textbook on virtualization, concurrency, and persistence.']
+   ]},
+  {id:'dsa',c:1,t:'DSA & algorithmic analysis',w:3,tracks:['core','intern','ft','mle'],p:['py'],sp:['disc'],ap:[],pw:'Builds asymptotic analysis skills and prepares you for technical coding and algorithm interviews.',
+   d:'Time/space complexity, data structures, graphs, dynamic programming, greedy algorithms, and problem patterns.',
+   s:'Asymptotic analysis & recurrences;Arrays, hashing, two pointers & sliding window;Trees, heaps, tries & union-find;Graph traversal, shortest paths & MSTs;Dynamic programming, backtracking & greedy',
+   r:[
+     ['NeetCode Roadmap','https://neetcode.io/roadmap','X','Practice','Free','Intermediate','Curated pattern-based coding interview progression.'],
+     ['The Algorithm Design Manual (Skiena)','','R','Book','Paid','Intermediate','Practical guide to selecting data structures and algorithms.']
+   ]},
+
+  // COLUMN 2: ML CORE & THEORY
+  {id:'mlcc',c:2,t:'ML fundamentals & workflow',w:1,tracks:['core','intern','ft','mle','res'],p:['np'],sp:['la','prob'],ap:[],pw:'Establishes shared mental models of loss, generalization, and train/validation splits.',
+   d:'Supervised vs unsupervised paradigms, loss surfaces, overfitting, leakage, and baseline metrics.',
+   s:'Problem framing & baselines;Loss functions & gradient updates;Overfitting, underfitting & capacity;Data leakage & split hygiene',
+   r:[
+     ['Google ML Crash Course','https://developers.google.com/machine-learning/crash-course','X','Course','Free','Beginner','Fast interactive overview of core ML mechanics.']
+   ]},
+  {id:'ng',c:2,t:'Classical ML & tabular models',w:3,tracks:['core','intern','ft','mle','res'],p:['la','prob','calc'],sp:['mlcc'],ap:[],pw:'Tabular data dominates many domains; linear models, trees, boosting, recommenders, and anomaly detection are essential.',
+   d:'Regression, regularization, trees, boosting, SVMs, clustering, recommenders, anomaly, survival & semi-supervised ML.',
+   s:'Linear, logistic & regularized regression;Decision trees & Random Forests;Gradient boosting (XGBoost, LightGBM, CatBoost);SVMs, KNN, Naive Bayes & clustering;Dimensionality reduction (PCA, SVD, UMAP);Recommender systems & anomaly detection;Survival analysis & semi-supervised learning;Imbalanced data & threshold tuning',
+   r:[
+     ['An Introduction to Statistical Learning (ISLR)','https://www.statlearning.com/','P','Book','Free','Intermediate','Best balance of intuition, math, and practical labs for classical ML.'],
+     ['The Elements of Statistical Learning (ESL)','https://hastie.su.domains/ElemStatLearn/','R','Book','Free','Advanced','Deep mathematical treatment of trees, boosting, kernels, and shrinkage.'],
+     ['Stanford CS229 Machine Learning','https://cs229.stanford.edu','X','Course','Free','Advanced','Rigorous university lectures and notes on statistical ML.']
+   ]},
+  {id:'sk',c:2,t:'Scikit-learn & tabular pipelines',w:1,tracks:['core','intern','ft','mle'],p:['pd','mlcc'],sp:['ng'],ap:[],pw:'Prevents train/test preprocessing leakage using composable pipelines and cross-validation.',
+   d:'ColumnTransformers, custom estimators, cross-validation, calibration, and hyperparameter tuning.',
+   s:'Pipelines & ColumnTransformer;Stratified, group & time cross-validation;Hyperparameter optimization (Optuna);Probability calibration & ROC/PR curves',
+   r:[
+     ['Scikit-learn User Guide','https://scikit-learn.org/stable/user_guide.html','X','Docs','Free','Beginner','Clear documentation with mathematical notes and examples.']
+   ]},
+  {id:'adv',c:2,t:'Statistical learning theory',w:3,tracks:['ft','res'],p:['prob'],sp:['ng'],ap:['mathadv','disc'],pw:'Explains generalization bounds, complexity measures, kernel methods, and probabilistic graphical models.',
+   d:'ERM, PAC learning, VC dimension, Rademacher complexity, kernels, Gaussian processes, and graphical models.',
+   s:'Empirical risk minimization (ERM);PAC learning & VC dimension;Rademacher complexity & uniform convergence;Kernel methods, RKHS & Gaussian processes;Probabilistic graphical models (BNs, HMMs, CRFs);Variational inference & MCMC foundations',
+   r:[
+     ['Understanding Machine Learning (Shalev-Shwartz & Ben-David)','https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/','P','Book','Free','Advanced','Foundational textbook on learning theory and generalization bounds.'],
+     ['Probabilistic Machine Learning (Murphy)','https://probml.github.io/pml-book/','R','Book','Free','Advanced','Comprehensive modern reference on probabilistic models.']
+   ]},
+
+  // COLUMN 3: BUILD & METHODOLOGY
+  {id:'kag',c:3,t:'End-to-end tabular project',w:2,tracks:['core','intern','ft','mle'],p:['sk'],sp:['ng','ds'],ap:[],pw:'Bridges theory to messy features, leak-free validation schemes, and iterative error analysis.',
+   d:'Take a real dataset from raw ingestion to feature engineering, validation, and model comparison.',
+   s:'Leak-free validation design;Iterative feature engineering;Gradient boosting vs linear/stats baselines;Post-mortem & business takeaway',
+   r:[
+     ['Kaggle Competitions & Datasets','https://www.kaggle.com/competitions','X','Practice','Free','Beginner','Benchmark datasets and community notebooks for structured experimentation.']
+   ]},
+  {id:'exp',c:3,t:'Evaluation & experimental methods',w:3,tracks:['core','intern','ft','mle','res'],p:['mlcc'],sp:['prob','sk'],ap:[],pw:'Evaluation and rigorous methodology should anchor every model and benchmark across the curriculum.',
+   d:'Ablations, statistical power/multiple comparisons, calibration, robustness, fairness, OOD, datasheets & contamination.',
+   s:'Controlled ablations & seed variance;Statistical power, CIs & multiple comparisons;Calibration, uncertainty & OOD generalization;Robustness, stress tests & fairness evaluation;Human eval, interpretability & slice audits;Dataset datasheets & benchmark contamination checks',
+   r:[
+     ['Coursera: Structuring ML Projects','https://www.coursera.org/learn/machine-learning-projects','X','Course','Free','Beginner','Systematic error analysis and orthogonalization strategies.'],
+     ['Datasheets for Datasets (Gebru et al.)','https://arxiv.org/abs/1803.09010','R','Docs','Free','Beginner','Standardized dataset documentation and governance checklist.'],
+     ['Stanford CS329S ML Systems Design Notes','https://stanford-cs329s.github.io/','R','Docs','Free','Intermediate','Practical guidance on evaluation, distribution shifts, and baselines.']
+   ]},
+  {id:'dl',c:3,t:'Deep learning & PyTorch',w:4,tracks:['core','intern','ft','mle','res'],p:['la|calc'],sp:['prob','mlcc'],ap:['calc'],pw:'Core engine behind modern vision, language, multimodal, graph, and state-space models.',
+   d:'Autodiff, backprop, initialization, normalization, CNNs, RNNs/SSMs, attention, autoencoders, GANs & GNNs.',
+   s:'[Core] Computational graphs, autograd & backprop;[Core] Initialization, norms (Layer/Batch/RMS) & ResNets;[Core] Attention & Transformer blocks;[Core] Transfer learning & fine-tuning;[Deep] Autoencoders, VAEs & GANs;[Deep] Graph Neural Networks (GNNs) & State-Space Models;[Deep] Compression (distillation, pruning, quantization)',
+   r:[
+     ['Dive into Deep Learning (d2l.ai)','https://d2l.ai','P','Book','Free','Intermediate','Interactive textbook with runnable PyTorch implementations.'],
+     ['Deep Learning (Goodfellow et al.)','https://www.deeplearningbook.org/','R','Book','Free','Advanced','Theoretical foundations of deep networks and representation learning.'],
+     ['PyTorch Official Tutorials','https://pytorch.org/tutorials/','X','Docs','Free','Beginner','Hands-on guides for tensors, autograd, DataLoaders, and distributed training.'],
+     ['fast.ai: Practical Deep Learning','https://course.fast.ai','X','Course','Free','Beginner','Top-down practical training workflows and debugging.']
+   ]},
+  {id:'port',c:3,t:'L2/L3 Portfolio systems',w:3,tracks:['core','intern','ft','mle'],p:['exp'],sp:['kag','dl'],ap:[],pw:'Demonstrates you can ship documented, evaluated, end-to-end systems rather than standalone notebooks.',
+   d:'Build substantial projects with problem framing, quantitative/slice evaluation, error analysis, and demos.',
+   s:'Problem spec, datasheets & leak-free splits;Clean modular repo, tests & reproducibility;Quantitative eval, calibration & error analysis;Demo, trade-off analysis & technical write-up',
+   r:[
+     ['Made With ML (Goku Mohandas)','https://madewithml.com/','P','Course','Free','Intermediate','End-to-end guide to designing, developing, and deploying production ML.']
+   ]},
+
+  // COLUMN 4: SPECIALIZE & GENERATIVE AI
+  {id:'nlp',c:4,t:'NLP, IR, search & speech',w:3,tracks:['core','intern','ft','mle','res'],p:['dl'],sp:[],ap:[],pw:'Covers text, transformers, information retrieval/search, and speech/audio fundamentals.',
+   d:'Tokenization, embeddings, transformers, PEFT, information retrieval/search engines, and speech processing.',
+   s:'Tokenization (BPE, WordPiece) & embeddings;Encoder, decoder & seq2seq transformers;PEFT (LoRA, QLoRA) & domain adaptation;Information retrieval, BM25, dense retrieval & search;Speech processing, ASR, TTS & audio representations',
+   r:[
+     ['Speech and Language Processing (Jurafsky & Martin)','https://web.stanford.edu/~jurafsky/slp3/','P','Book','Free','Intermediate','Comprehensive modern NLP textbook covering transformers, IR, and speech.'],
+     ['Stanford CS224N: NLP with Deep Learning','https://web.stanford.edu/class/cs224n/','X','Course','Free','Intermediate','University lectures and assignments on transformers and NLP.'],
+     ['Hugging Face NLP Course','https://huggingface.co/learn/nlp-course','X','Course','Free','Beginner','Practical fine-tuning with Transformers, Datasets, and Tokenizers.']
+   ]},
+  {id:'genai',c:4,t:'Generative AI, LLMs & multimodal',w:3,tracks:['core','intern','ft','mle','res'],p:['nlp'],sp:['exp'],ap:[],pw:'Covers pretraining, alignment, diffusion/flow matching, multimodal generation, synthetic data, and inference.',
+   d:'Scaling laws, SFT, RLHF/DPO, diffusion/flow models, multimodal systems, synthetic data, and inference architecture.',
+   s:'Pretraining dynamics & scaling laws;SFT, instruction tuning & RLHF/DPO/GRPO;Diffusion models, flow matching & synthetic data;Multimodal architectures (vision-language, audio-text);Inference architecture (KV cache, paged attention, speculative decoding)',
+   r:[
+     ['Build a Large Language Model (From Scratch) (Raschka)','https://sebastianraschka.com/llms-from-scratch/','P','Book','Paid','Intermediate','Step-by-step implementation of GPT architecture, pretraining, and fine-tuning.'],
+     ['Karpathy: Let’s build GPT from scratch','https://www.youtube.com/watch?v=kCc8FmEb1nY','X','Video','Free','Intermediate','Line-by-line coding of causal self-attention and transformer blocks.'],
+     ['Hugging Face Alignment Handbook','https://github.com/huggingface/alignment-handbook','X','Docs','Free','Advanced','Recipes and code for SFT and DPO post-training.']
+   ]},
+  {id:'cv',c:4,t:'Computer vision & 3D',w:3,tracks:['res'],p:['dl'],sp:['la','exp'],ap:[],pw:'Independent vision specialization covering 2D perception, detection/segmentation, video, and 3D.',
+   d:'Camera geometry, classical CV, object detection, segmentation, ViTs, video, and 3D representations.',
+   s:'Camera geometry & classical feature/motion CV;Object detection, segmentation & foundation vision;Vision Transformers (ViT) & multimodal vision;Video understanding & temporal modeling;3D vision, depth, NeRFs & Gaussian splatting',
+   r:[
+     ['Stanford CS231n: Deep Learning for Computer Vision','https://cs231n.github.io','P','Course','Free','Intermediate','Foundational course on CNNs, detection, and visual representation.'],
+     ['Computer Vision: Algorithms and Applications (Szeliski)','https://szeliski.org/Book/','R','Book','Free','Advanced','Reference covering camera geometry, stereo, and classical vision.']
+   ]},
+  {id:'rl',c:4,t:'Reinforcement learning',w:3,tracks:['res'],p:['dl'],sp:['prob'],ap:['mathadv'],pw:'Independent RL track covering MDPs, value/policy methods, offline RL, and reasoning/alignment.',
+   d:'MDPs, dynamic programming, Q-learning, policy gradients, PPO, offline/model-based RL, and reward modeling.',
+   s:'MDPs, Bellman equations & dynamic programming;Exploration vs exploitation & bandits;TD learning, DQN & actor-critic / PPO;Offline RL, model-based RL & world models;Reward design, verification & RL post-training',
+   r:[
+     ['Reinforcement Learning: An Introduction (Sutton & Barto)','http://incompleteideas.net/book/the-book-2nd.html','P','Book','Free','Intermediate','The foundational textbook on reinforcement learning.'],
+     ['Hugging Face Deep RL Course','https://huggingface.co/learn/deep-rl-course','X','Course','Free','Beginner','Practical implementations of DQN, PPO, and multi-agent environments.']
+   ]},
+  {id:'tsg',c:4,t:'Time series & graph ML',w:2,tracks:[],p:['ng'],sp:['dl','ds'],ap:[],pw:'Independent temporal and relational track with rolling backtesting, state-space models, and GNNs.',
+   d:'Forecasting, backtesting, state-space models, graph representation learning, and knowledge graphs.',
+   s:'Stationarity, ARIMA, ETS & probabilistic forecasting;Temporal backtesting & leak-free horizon eval;State-space & deep temporal architectures;Graph embeddings, message-passing GNNs & heterophily;Knowledge graphs & relational reasoning',
+   r:[
+     ['Forecasting: Principles and Practice (Hyndman & Athanasopoulos)','https://otexts.com/fpp3/','P','Book','Free','Intermediate','Gold standard for time-series decomposition, evaluation, and forecasting.'],
+     ['Stanford CS224W: Machine Learning with Graphs','http://web.stanford.edu/class/cs224w/','R','Course','Free','Advanced','Comprehensive coverage of GNNs and graph representation learning.']
+   ]},
+  {id:'rob',c:4,t:'Robotics, control & embodied AI',w:4,tracks:[],p:['la'],sp:['calc','cv','rl','se'],ap:['mathadv'],pw:'Expanded robotics track covering kinematics, dynamics, control theory, state estimation, SLAM, and sim-to-real.',
+   d:'Kinematics, dynamics, PID/LQR/MPC control, Kalman/particle filters, SLAM, ROS 2, manipulation, and sim-to-real.',
+   s:'Spatial frames, forward/inverse kinematics & dynamics;Classical & optimal control (PID, LQR, MPC);State estimation (Kalman filters, EKF, UKF, particle filters);SLAM, trajectory planning & obstacle avoidance;ROS 2 middleware, sensors & simulation;Manipulation, imitation learning & sim-to-real transfer',
+   r:[
+     ['Modern Robotics (Lynch & Park)','https://modernrobotics.org/','P','Book','Free','Intermediate','Clear geometric treatment of robot kinematics, dynamics, and control.'],
+     ['Probabilistic Robotics (Thrun, Burgard & Fox)','','R','Book','Advanced','Classic reference on Bayes filters, SLAM, and motion planning.'],
+     ['ROS 2 Documentation','https://docs.ros.org/','X','Docs','Free','Intermediate','Official robotics middleware tutorials and architecture.']
+   ]},
+
+  // COLUMN 5: SHIP, SAFETY & RESEARCH
+  {id:'serve',c:5,t:'Serving, GPU & distributed systems',w:3,tracks:['core','ft','mle'],p:['se'],sp:['dl','exp'],ap:[],pw:'Covers APIs, GPU programming/CUDA basics, distributed compute, model compression, and inference serving.',
+   d:'FastAPI services, ONNX/TensorRT, quantization/pruning, GPU/CUDA kernels, distributed training/serving, and Docker/CI.',
+   s:'Async inference APIs (FastAPI) & Docker/CI/CD;Model compression (quantization, pruning, ONNX/TensorRT);GPU architecture, warps, memory & CUDA fundamentals;Distributed data/tensor/pipeline parallelism;High-throughput inference serving & batching',
+   r:[
+     ['FastAPI Official Tutorial','https://fastapi.tiangolo.com/tutorial/','X','Docs','Free','Beginner','Step-by-step guide to building typed, high-performance Python APIs.'],
+     ['CUDA C++ Programming Guide (NVIDIA)','https://docs.nvidia.com/cuda/cuda-c-programming-guide/','X','Docs','Free','Intermediate','Official guide to threads, blocks, shared memory, and occupancy.'],
+     ['Docker Get Started','https://docs.docker.com/get-started/','X','Docs','Free','Beginner','Containerizing applications and managing images.']
+   ]},
+  {id:'llm',c:5,t:'LLM apps, RAG, evals & agents',w:2,tracks:['core','intern','ft','mle'],p:['nlp'],sp:['genai','serve','exp'],ap:[],pw:'Production LLM systems combine retrieval, structured tool use, safety guardrails, and rigorous evals.',
+   d:'Hybrid retrieval, reranking, context engineering, agents, guardrails, latency/cost budgets, and model evaluation.',
+   s:'Chunking, hybrid search & reranking;Agentic workflows, tool calling & state management;Guardrails, prompt injection defense & cost/latency budgets;LLM model evaluation, benchmarks, human eval & judges',
+   r:[
+     ['DeepLearning.AI Short Courses','https://www.deeplearning.ai/short-courses/','X','Course','Free','Beginner','Focused hands-on courses on RAG, agents, and LLM evaluation.'],
+     ['Anthropic / OpenAI Prompt & Eval Guides','https://docs.anthropic.com/','X','Docs','Free','Intermediate','Best practices for structured tool use, context, and evals.']
+   ]},
+  {id:'ops',c:5,t:'MLOps & ML system design',w:3,tracks:['core','ft','mle'],p:['exp'],sp:['serve','dataeng'],ap:[],pw:'Sustains reliability, observability, drift detection, and system design rigor in production.',
+   d:'Experiment tracking, model registries, feature stores, drift/calibration monitoring, governance, and system design.',
+   s:'Experiment tracking & model registry (MLflow);Data & model versioning (DVC);Feature stores & training-serving skew;Progressive rollouts, shadow traffic & rollback;Drift, calibration & production observability;End-to-end ML system design',
+   r:[
+     ['Designing Machine Learning Systems (Chip Huyen)','https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/','P','Book','Paid','Intermediate','End-to-end engineering framework for production ML systems.'],
+     ['Full Stack Deep Learning','https://fullstackdeeplearning.com','X','Course','Free','Intermediate','Practical engineering for data management, testing, and deployment.'],
+     ['MLflow Documentation','https://mlflow.org/docs/latest/','X','Docs','Free','Beginner','Tracking experiments, artifacts, and model lifecycle stages.']
+   ]},
+  {id:'aisec',c:5,t:'AI safety, alignment & security',w:2,tracks:['ft','mle','res'],p:['dl'],sp:['genai','exp'],ap:[],pw:'Addresses adversarial robustness, interpretability, red-teaming, privacy, and alignment.',
+   d:'Threat modeling, adversarial robustness, interpretability, red-teaming, privacy, and alignment/governance.',
+   s:'Threat modeling (MITRE ATLAS) & LLM/agent security;Adversarial robustness & data poisoning;Mechanistic & feature interpretability;Differential privacy, unlearning & red-teaming;Alignment objectives, oversight & governance (NIST)',
+   r:[
+     ['MITRE ATLAS','https://atlas.mitre.org/','P','Docs','Free','Intermediate','Adversarial threat landscape matrix for AI systems.'],
+     ['NIST AI Risk Management Framework','https://www.nist.gov/itl/ai-risk-management-framework','R','Docs','Free','Beginner','Structured approach to mapping, measuring, and managing AI risks.'],
+     ['OWASP Top 10 for LLM Applications','https://owasp.org/www-project-top-10-for-large-language-model-applications/','X','Docs','Free','Beginner','Practical security vulnerabilities and mitigations for LLM apps.']
+   ]},
+  {id:'pap',c:5,t:'Research methodology & reproduction',w:3,tracks:['core','ft','res'],p:['exp'],sp:['dl','adv'],ap:['mathadv'],pw:'Builds literature review, proof/experimental rigor, benchmark design, reproduction, and scientific writing.',
+   d:'Literature surveys, research methodology, proofs/complexity, benchmark design, paper reproduction, and writing.',
+   s:'Literature reviews, citation graphs & surveys;Research methodology, hypotheses & benchmark design;Proof checking, complexity & optimization rigor;Reproducing paper experiments & ablations;Scientific writing, figures, ethics & reproducibility',
+   r:[
+     ['How to Read a Paper (S. Keshav)','https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf','P','Docs','Free','Beginner','Classic three-pass strategy for efficient literature review.'],
+     ['Hugging Face Daily Papers','https://huggingface.co/papers','X','Docs','Free','Intermediate','Curated daily AI research papers with community discussion.'],
+     ['Papers With Code / arXiv','https://arxiv.org','X','Docs','Free','Intermediate','Primary repository for preprints and benchmark leaderboards.']
+   ]},
+  {id:'far',c:5,t:'Exploration library (SciML & edge)',w:3,tracks:[],p:['py'],sp:['se','calc'],ap:['mathadv'],pw:'Optional exploration track for scientific ML, differential equations in ML, and embedded/edge systems.',
+   d:'Physics-informed/scientific ML, differential equations in ML, edge/TinyML deployment, and cross-disciplinary exploration.',
+   s:'Scientific ML (PINNs, neural operators, SciML);Differential equations & continuous-depth models;Edge & embedded ML (TinyML, LiteRT);Cross-disciplinary research explorations',
+   r:[
+     ['Operating Systems: Three Easy Pieces (OSTEP)','https://pages.cs.wisc.edu/~remzi/OSTEP/','P','Book','Free','Intermediate','Accessible systems textbook on virtualization, concurrency, and persistence.'],
+     ['LiteRT for Microcontrollers','https://ai.google.dev/edge/litert/microcontrollers','X','Docs','Free','Intermediate','Deploying quantized neural networks on resource-constrained edge hardware.']
+   ]}
+];
+
+N.forEach(n=>n.s=n.s?n.s.split(';'):[]);
+const M=Object.fromEntries(N.map(n=>[n.id,n]));
+
+const PR={
+  py:'Write a typed CLI utility with pytest unit tests;Profile and optimize a slow Python script',
+  la:'Implement PCA via SVD from scratch and compare with NumPy;Compute numerical vs analytical Jacobians for a 2-layer network',
+  prob:'Simulate CLT and Bayesian posterior updating across distributions;Design an experiment with sample-size/power calculation',
+  calc:'Implement SGD, Momentum, and Adam from scratch;Verify analytical gradients via finite differences and test a basic ODE solver',
+  disc:'Implement Shannon entropy and KL divergence;Run spectral clustering on a graph adjacency matrix',
+  mathadv:'Write a complete proof of a basic convergence/inequality result;Solve an ODE/Fourier approximation problem numerically',
+  np:'Vectorize pairwise distance without loops;Compute 1D/2D FFT spectral features and strided patches',
+  pd:'Clean a messy dataset and build a multi-panel EDA report;Replicate a SQL window query in Pandas/Polars',
+  sql:'Write CTE + window-function retention and cohort queries;Optimize a slow join using EXPLAIN ANALYZE and indexes',
+  ds:'Run an A/B test analysis with CIs & power;Build a causal DAG/DiD check and an executive BI summary',
+  dataeng:'Build an automated ETL/ELT pipeline writing partitioned Parquet;Add schema and null-rate data quality checks',
+  se:'Set up CI tests, API endpoints & profiling;Inspect OS memory/thread behavior or network latency',
+  dsa:'Solve graph, tree, and DP problems with complexity analysis;Implement a heap and shortest-path algorithm',
+  mlcc:'Train a baseline model and plot train vs validation loss curves;Audit a dataset for leakage and split validity',
+  ng:'Implement regularized regression & a tree/recommender/anomaly baseline;Compare GBDT vs classical baselines on tabular data',
+  sk:'Build a leak-free ColumnTransformer Pipeline;Run cross-validation, plot calibration curves & tune thresholds',
+  adv:'Implement kernel ridge or a Gaussian Process;Compute empirical Rademacher/generalization bounds on synthetic data',
+  kag:'Build a leak-free baseline on a tabular dataset;Iterate feature/model hypotheses and write a post-mortem',
+  exp:'Run a multi-seed ablation table with CIs & multiple-testing correction;Audit calibration, slices, OOD shifts, robustness & datasheets',
+  dl:'Implement autograd/backprop from scratch;Train CNN/Transformer/GNN/autoencoder models in PyTorch with compression',
+  port:'Ship an L2/L3 project repo with README, tests, error analysis & demo',
+  nlp:'Train a tokenizer & fine-tune a transformer/LoRA;Build a retrieval/search or speech pipeline with slice eval',
+  genai:'Build a mini transformer/diffusion/multimodal component;Run SFT/DPO and benchmark inference latency/KV memory',
+  cv:'Fine-tune a detector/segmenter and inspect false positives;Test ViT, video, or 3D/depth/NeRF/Gaussian splatting',
+  rl:'Implement DQN and PPO on control/grid environments;Compare seed variance, reward shaping & offline/model-based rollouts',
+  tsg:'Build a rolling-origin forecast with backtesting;Train a GNN or state-space model on relational/temporal data',
+  rob:'Implement PID/LQR/Kalman filter/SLAM in Python;Simulate robot kinematics/control/sim-to-real in ROS 2 or sim',
+  serve:'Serve a model via FastAPI with Docker & quantization/ONNX;Benchmark CUDA/distributed or batched inference throughput',
+  llm:'Build a hybrid-search RAG/agent workflow with guardrails;Run an evaluation suite covering faithfulness, latency & cost',
+  ops:'Track runs & register models in MLflow/DVC;Add drift/calibration monitoring and write an ML system design doc',
+  aisec:'Red-team an LLM/RAG or vision model for robustness & injection;Run an interpretability or privacy/safety evaluation',
+  pap:'Write a structured literature review & hypothesis note;Reproduce a paper table/plot and document reproducibility/ethics',
+  far:'Build a SciML/ODE/PINN or TinyML/edge prototype;Document numerical accuracy and resource constraints'
+};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+
+function getLocalDateStr(d=new Date()){
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+const VALID_TRACKS=new Set(['core','intern','ft','mle','res','all']);
+let done=new Set(L('aiml-done')||[]);
+let S=L('aiml-s2')||{};
+let T=L('aiml-t2')||{p:[],r:[]};
+let RN=L('aiml-rn')||[];
+let EX=L('aiml-ex')||[];
+let SKM=L('aiml-skm')||{}; // topicId -> array of project titles/ids
+let IV=L('aiml-iv')||Object.fromEntries(IV_DOMAINS.map(d=>[d.id,{solved:0,notes:''}]));
+let SRS=L('aiml-srs')||[
+  {id:'srs-1',cat:'Formula',front:'Bayes’ Theorem & Posterior Predictive',back:'P(θ|D) = P(D|θ)P(θ) / P(D); p(x*|D) = ∫ p(x*|θ)p(θ|D)dθ',interval:1,ease:2.5,reps:0,due:getLocalDateStr()},
+  {id:'srs-2',cat:'Concept',front:'Data Leakage vs Target Leakage',back:'Information from validation/test or post-outcome features leaking into training; prevent via split-first transforms and point-in-time joins.',interval:1,ease:2.5,reps:0,due:getLocalDateStr()},
+  {id:'srs-3',cat:'Algorithm',front:'AdamW Decoupled Weight Decay',back:'Applies weight decay directly to parameters (θ_t = θ_{t-1} - lr·λ·θ_{t-1} - lr·m̂_t/(√v̂_t + ε)) rather than folding λ into gradient moments.',interval:1,ease:2.5,reps:0,due:getLocalDateStr()}
+];
+let mode=VALID_TRACKS.has(L('aiml-mode'))?L('aiml-mode'):'core';
+let theme=L('aiml-theme')||'auto';
+let activeWs=L('aiml-ws')||'map';
+let open=null,lastTrigger=null,rsArm=false,undoSnap=null,toastTimer=null,resizeTimer=null;
+
+// IndexedDB mirror for extra data portability
+let idb=null;
+function openIDB(){
+  if(!('indexedDB' in window))return;
+  const req=indexedDB.open('aiml_path_db',1);
+  req.onupgradeneeded=()=>{
+    const db=req.result;
+    if(!db.objectStoreNames.contains('state'))db.createObjectStore('state');
+  };
+  req.onsuccess=()=>{
+    idb=req.result;
+    writeIDB();
+  };
+}
+function writeIDB(){
+  if(!idb)return;
+  try{
+    const tx=idb.transaction('state','readwrite');
+    tx.objectStore('state').put({
+      done:[...done],S,T,RN,EX,SKM,IV,SRS,mode,theme,savedAt:new Date().toISOString()
+    },'snapshot');
+  }catch(_){}
+}
+openIDB();
+
+function applyTheme(){
+  if(theme==='auto')document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme',theme);
+  $('#themeBtn').textContent=`Theme: ${theme[0].toUpperCase()+theme.slice(1)}`;
+}
+applyTheme();
+
+function setWorkspace(ws){
+  activeWs=ws;
+  ['map','research','exp','skills','iv','srs'].forEach(k=>{
+    const tab=$('#tab-'+k),panel=$('#ws-'+k);
+    const sel=k===ws;
+    tab.setAttribute('aria-selected',sel);
+    panel.hidden=!sel;
+  });
+  try{localStorage.setItem('aiml-ws',JSON.stringify(ws))}catch(_){}
+  if(ws==='map')requestAnimationFrame(()=>edges());
+  if(ws==='skills')renderSkillsMap();
+  if(ws==='iv')renderInterview();
+  if(ws==='srs')renderSRS();
+  if(ws==='research')renderResearch();
+  if(ws==='exp')renderExperiments();
+}
+
+const sx=id=>{
+  const x=S[id]??={s:[],n:'',c:0,v:0,rvDate:''};
+  x.k??=[];
+  x.x??=[];
+  if(typeof x.rvDate!=='string')x.rvDate='';
+  return x;
+};
+
+const alts=x=>x.split('|');
+const met=x=>alts(x).some(y=>done.has(y));
+const vis=()=>N.filter(n=>mode==='all'||(n.tracks&&n.tracks.includes(mode)));
+const st=n=>done.has(n.id)?'done':n.p.every(met)?'ready':'locked';
+const kids=n=>vis().filter(m=>m.p.some(x=>alts(x).includes(n.id)));
+
+// Confidence-weighted revision logic using local dates
+function isRevisionDue(x){
+  if(x.v)return true;
+  const today=getLocalDateStr();
+  if(x.rvDate&&x.rvDate<=today)return true;
+  // Confidence 1 = Shaky -> due sooner if topic has any progress or is completed
+  if(x.c===1&&(x.s.length>0||x.k.length>0)&&!x.rvDate)return true;
+  return false;
+}
+
+function revisionUrgencyScore(n,x){
+  const today=getLocalDateStr();
+  let score=0;
+  if(x.v)score+=50;
+  if(x.rvDate&&x.rvDate<=today)score+=40;
+  if(x.c===1)score+=30;
+  else if(x.c===2)score+=10;
+  else if(x.c===3)score-=10;
+  return score;
+}
+
+function showToast(msg,snap=null){
+  undoSnap=snap;
+  $('#tm').textContent=msg;
+  $('#tu').hidden=!snap;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),6500);
+}
+
+function save(){
+  try{
+    localStorage.setItem('aiml-done',JSON.stringify([...done]));
+    localStorage.setItem('aiml-s2',JSON.stringify(S));
+    localStorage.setItem('aiml-t2',JSON.stringify(T));
+    localStorage.setItem('aiml-rn',JSON.stringify(RN));
+    localStorage.setItem('aiml-ex',JSON.stringify(EX));
+    localStorage.setItem('aiml-skm',JSON.stringify(SKM));
+    localStorage.setItem('aiml-iv',JSON.stringify(IV));
+    localStorage.setItem('aiml-srs',JSON.stringify(SRS));
+    localStorage.setItem('aiml-mode',JSON.stringify(mode));
+    localStorage.setItem('aiml-theme',JSON.stringify(theme));
+  }catch(e){
+    showToast('Storage quota or privacy mode prevented saving. Use Backup & restore.');
+  }
+  writeIDB();
+}
+
+function render(){
+  const V=vis(),q=$('#q').value.toLowerCase().trim(),f=$('#f').value,g=$('#g').value;
+  ['core','intern','ft','mle','res','all'].forEach(tr=>$('#t-'+tr).setAttribute('aria-pressed',mode===tr));
+  $('#rf').hidden=!(q||f!=='all'||g!=='all');
+
+  const mt=n=>{
+    const x=sx(n.id);
+    const hay=(n.t+' '+n.d+' '+n.s.join(' ')+' '+n.r.map(r=>r[0]+' '+(r[6]||'')).join(' ')).toLowerCase();
+    const matchQ=!q||hay.includes(q);
+    const matchF=f==='all'||
+      (f==='rev'?isRevisionDue(x):
+       f==='impl'?!x.k.includes(1):
+       f==='unapplied'?!x.k.includes(2):
+       st(n)===f);
+    const matchG=g==='all'||n.c===+g;
+    return matchQ&&matchF&&matchG;
+  };
+
+  $('#cols').innerHTML=H.map((h,c)=>{
+    const ns=V.filter(n=>n.c===c);
+    if(!ns.length)return'';
+    return `<div class="col" style="--k:${K[c]}"><h3><span>${esc(h)}</span><span>${ns.filter(n=>done.has(n.id)).length}/${ns.length}</span></h3>`+
+      ns.map(n=>{
+        const x=sx(n.id);
+        const revDue=isRevisionDue(x);
+        const isCore=n.tracks&&n.tracks.includes('core');
+        return `<button class="n ${st(n)}${mt(n)?'':' dim'}" data-id="${esc(n.id)}" aria-label="${esc(n.t)}, ${st(n)}${revDue?', needs revision':''}">
+          <b>${esc(n.t)}</b>
+          <small>${n.w} wk${n.s.length?` · ${x.s.length}/${n.s.length}`:''}<span class="dt" title="Competency stages: Learn, Implement, Apply, Master">${'●'.repeat(x.k.length)}${'○'.repeat(4-x.k.length)}</span>${isCore?'':' · <span class="later">specialized</span>'}</small>
+          ${revDue?'<i class="rv" title="Due or flagged for revision" aria-hidden="true">↻</i>':''}
+        </button>`;
+      }).join('')+'</div>';
+  }).join('');
+
+  // Separate topic completion from actual competency achievement
+  const dn=V.filter(n=>done.has(n.id)).length;
+  const totalMilestones=V.length*4;
+  const achievedMilestones=V.reduce((a,n)=>a+sx(n.id).k.length,0);
+  const compPct=totalMilestones?Math.round(100*achievedMilestones/totalMilestones):0;
+  const left=V.filter(n=>!done.has(n.id)).reduce((a,n)=>a+n.w,0);
+  const ts=V.reduce((a,n)=>a+n.s.length,0);
+  const cs=V.reduce((a,n)=>a+sx(n.id).s.length,0);
+
+  $('#fill').style.width=(V.length?100*dn/V.length:0)+'%';
+  $('#stat').textContent=`Completion: ${dn}/${V.length} topics (${V.length?Math.round(100*dn/V.length):0}%) · Subtopics: ${cs}/${ts} · ~${left} focused wks remaining`;
+  $('#comp').textContent=`Competency achievement: ${achievedMilestones}/${totalMilestones} milestones (${compPct}%) — ` +
+    ['Learn','Implement','Apply','Master'].map((l,i)=>`${l} ${V.filter(n=>sx(n.id).k.includes(i)).length}`).join(' · ');
+
+  // Recommendations: confidence-weighted revisions, pending practicals, unlocked high-leverage topics
+  const recs=[];
+  const revCandidates=V.filter(n=>isRevisionDue(sx(n.id))).sort((a,b)=>revisionUrgencyScore(b,sx(b.id))-revisionUrgencyScore(a,sx(a.id)));
+  if(revCandidates.length){
+    const n=revCandidates[0],x=sx(n.id);
+    const confLabel=['Unrated','Shaky','Okay','Solid'][x.c];
+    recs.push({n,tag:'Revision priority',meta:`Confidence: ${confLabel}${x.rvDate?` · Due ${x.rvDate}`:''}`});
+  }
+  const practCandidates=V.filter(n=>(done.has(n.id)||st(n)==='ready')&&PR[n.id]&&sx(n.id).x.length<PR[n.id].split(';').length&&!recs.some(r=>r.n.id===n.id));
+  if(practCandidates.length){
+    const n=practCandidates[0],totalP=PR[n.id].split(';').length;
+    recs.push({n,tag:'Practical work pending',meta:`${sx(n.id).x.length}/${totalP} exercises done · Implement & verify`});
+  }
+  V.filter(n=>st(n)==='ready'&&!recs.some(r=>r.n.id===n.id))
+    .sort((a,b)=>(b.tracks.includes('core')?1:0)-(a.tracks.includes('core')?1:0)||kids(b).length-kids(a).length||a.w-b.w)
+    .forEach(n=>{
+      if(recs.length<3){
+        const u=kids(n);
+        recs.push({n,tag:'Ready to study',meta:`${u.length?`Unlocks ${u.slice(0,2).map(x=>x.t).join(', ')}${u.length>2?' +'+(u.length-2):''}`:'Track milestone'} · ~${n.w} wk`});
+      }
+    });
+
+  $('#next').innerHTML=recs.length?recs.map(({n,tag,meta})=>
+    `<button class="rec" style="--k:${K[n.c]}" data-id="${esc(n.id)}">
+      <span class="rec-tag">${esc(tag)}</span>
+      <b>${esc(n.t)}</b>
+      <span>${esc(meta)}</span>
+    </button>`).join(''):`<p class="empty">${dn===V.length?'Everything in this track is complete! Switch tracks or review competency stages.':'No topics unlocked yet. Complete an entry foundation topic to unlock downstream modules.'}</p>`;
+
+  $('#rz').innerHTML=rsArm?'<button class="ghost" id="ry">Yes, erase everything</button> <button class="ghost" id="rn">Cancel</button>':'<button class="ghost" id="rs">Reset progress</button>';
+  if(activeWs==='map')requestAnimationFrame(()=>edges());
+}
+
+function edges(focusId=null){
+  const t=$('#tree'),r=t.getBoundingClientRect(),s=$('#edges');
+  if(!r.width||!r.height)return;
+  s.setAttribute('width',t.scrollWidth);
+  s.setAttribute('height',t.scrollHeight);
+  const css=getComputedStyle(document.documentElement);
+  const ink=css.getPropertyValue('--ink').trim(),line=css.getPropertyValue('--line').trim(),acc=css.getPropertyValue('--k').trim()||ink;
+  const related=new Set();
+  if(focusId&&M[focusId]){
+    related.add(focusId);
+    M[focusId].p.flatMap(alts).forEach(pid=>related.add(pid));
+    (M[focusId].sp||[]).flatMap(alts).forEach(pid=>related.add(pid));
+    (M[focusId].ap||[]).flatMap(alts).forEach(pid=>related.add(pid));
+    kids(M[focusId]).forEach(ch=>related.add(ch.id));
+  }
+  document.querySelectorAll('.n').forEach(el=>el.classList.toggle('hl',Boolean(focusId&&related.has(el.dataset.id)&&el.dataset.id!==focusId)));
+  let o='';
+  vis().forEach(n=>{
+    n.p.flatMap(alts).forEach(pid=>{
+      const a=document.querySelector(`.n[data-id="${pid}"]`),b=document.querySelector(`.n[data-id="${n.id}"]`);
+      if(!a||!b)return;
+      const A=a.getBoundingClientRect(),B=b.getBoundingClientRect();
+      const x1=A.right-r.left,y1=A.top+A.height/2-r.top,x2=B.left-r.left,y2=B.top+B.height/2-r.top,m=(x1+x2)/2,on=done.has(pid);
+      const hi=focusId&&(pid===focusId||n.id===focusId);
+      const stroke=hi?acc:(on?ink:line);
+      const width=hi?3:(on?2.2:1.5);
+      const op=focusId&&!hi?'0.2':'1';
+      o+=`<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="${width}" opacity="${op}"/>`;
+    });
+  });
+  s.innerHTML=o;
+}
+
+function drawer(id,keep,trigger=null){
+  const n=M[id],d=$('#dr'),s=st(n),x=sx(id);open=id;
+  if(!keep&&trigger)lastTrigger=trigger;
+
+  const strictUnmet=n.p.filter(p=>!met(p)).map(p=>alts(p).map(y=>M[y]?.t||y).join(' or '));
+  const softUnmet=(n.sp||[]).filter(p=>!met(p)).map(p=>alts(p).map(y=>M[y]?.t||y).join(' or '));
+  const advUnmet=(n.ap||[]).filter(p=>!met(p)).map(p=>alts(p).map(y=>M[y]?.t||y).join(' or '));
+
+  d.style.setProperty('--k',K[n.c]);
+  d.innerHTML=`<button class="x" aria-label="Close topic details" id="cl">×</button>
+    <h2 id="dr-title">${esc(n.t)}</h2>
+    <p><small>${esc(H[n.c])} · ~${n.w} focused wk · Tracks: ${esc((n.tracks||[]).map(t=>t.toUpperCase()).join(', ')||'Library')}</small></p>
+    <p>${esc(n.d)}</p>
+    <div class="prereq-box">
+      <div><strong>Why foundations matter:</strong> ${esc(n.pw)}</div>
+      <ul>
+        <li><strong>Strict prerequisites:</strong> ${strictUnmet.length?`Pending (${esc(strictUnmet.join(', '))})`:(n.p.length?'All met ✓':'Entry-level knowledge')}</li>
+        ${(n.sp&&n.sp.length)?`<li><strong>Recommended prerequisites:</strong> ${softUnmet.length?`Suggested review (${esc(softUnmet.join(', '))})`:'Met ✓'}</li>`:''}
+        ${(n.ap&&n.ap.length)?`<li><strong>Advanced math prerequisites:</strong> ${advUnmet.length?`For full rigor (${esc(advUnmet.join(', '))})`:'Met ✓'}</li>`:''}
+      </ul>
+    </div>
+    ${n.s.length?`<fieldset><legend>1. Knowledge &amp; Subtopics <span id="sc">(${x.s.length}/${n.s.length})</span></legend>${n.s.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${x.s.includes(i)?'checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset>`:''}
+    ${PR[n.id]?`<fieldset><legend>2. Practice &amp; Implementation</legend>${PR[n.id].split(';').map((t,i)=>`<label><input type="checkbox" data-x="${i}" ${x.x.includes(i)?'checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset>`:''}
+    <fieldset><legend>Curated Resources</legend>
+      <ul class="res-list">${n.r.map(r=>`<li class="res-item">
+        <div class="res-top">
+          ${r[1]?`<a href="${esc(r[1])}" target="_blank" rel="noopener noreferrer">${esc(r[0])} ↗</a>`:`<strong>${esc(r[0])}</strong>`}
+          <div class="res-badges">
+            <span class="badge">${esc(LB[r[2]]||'Resource')}</span>
+            ${r[3]?`<span class="badge">${esc(r[3])}</span>`:''}
+            ${r[4]?`<span class="badge">${esc(r[4])}</span>`:''}
+            ${r[5]?`<span class="badge">${esc(r[5])}</span>`:''}
+          </div>
+        </div>
+        ${r[6]?`<div class="res-desc">${esc(r[6])}</div>`:''}
+      </li>`).join('')}</ul>
+    </fieldset>
+    <fieldset><legend>3. Competency Milestones (Tracked separately from completion)</legend>
+      ${['Learn: explain core concepts & math clearly','Implement: coded from scratch or clean pipeline','Apply: used in an evaluated project/system','Master: understand failure modes, limits & trade-offs'].map((t,i)=>`<label><input type="checkbox" data-m="${i}" ${x.k.includes(i)?'checked':''}> <span>${esc(t)}</span></label>`).join('')}
+    </fieldset>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0">
+      <div style="flex:1;min-width:140px">
+        <label for="cf" style="font-weight:600">Confidence (drives revision)</label>
+        <select id="cf" style="width:100%">${['Not rated','Shaky (priority review)','Okay','Solid'].map((t,i)=>`<option value="${i}" ${x.c===i?'selected':''}>${esc(t)}</option>`).join('')}</select>
+      </div>
+      <div style="flex:1;min-width:140px">
+        <label for="rvd" style="font-weight:600">Next Revision Date (Local)</label>
+        <input type="date" id="rvd" value="${esc(x.rvDate)}" style="width:100%">
+      </div>
+    </div>
+    <label><input type="checkbox" id="rv" ${x.v?'checked':''}> <span>Flag immediately for revision</span></label>
+    <label for="nt" style="font-weight:600;margin-top:8px">Study &amp; Error Analysis Notes</label>
+    <textarea id="nt" placeholder="Key equations, edge cases, experiment results, or weak subtopics…">${esc(x.n)}</textarea>
+    <button class="act ${s==='done'?'undo':''}" id="tg">${s==='done'?'Unmark Topic Completion':'Mark Topic Completed'}</button>
+    ${s==='locked'?'<p class="stat">Tip: Strict prerequisites are still open, though you can explore any topic freely.</p>':''}`;
+
+  d.classList.add('open');
+  $('#backdrop').classList.add('open');
+  $('#app-shell').setAttribute('aria-hidden','true');
+  if('inert' in HTMLElement.prototype)$('#app-shell').inert=true;
+  if(!keep)$('#cl').focus();
+}
+
+function closeDr(){
+  const id=open;open=null;
+  $('#dr').classList.remove('open');
+  $('#backdrop').classList.remove('open');
+  $('#app-shell').removeAttribute('aria-hidden');
+  if('inert' in HTMLElement.prototype)$('#app-shell').inert=false;
+  const target=lastTrigger?.isConnected?lastTrigger:document.querySelector(`.n[data-id="${id}"]`);
+  lastTrigger=null;
+  if(target)target.focus();
+}
+
+function trapFocus(e){
+  if(!open||e.key!=='Tab')return;
+  const focusables=[...$('#dr').querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
+  if(!focusables.length)return;
+  const first=focusables[0],last=focusables[focusables.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+}
+
+function flip(id){
+  done.has(id)?done.delete(id):done.add(id);
+  save();render();drawer(id,true);
+}
+
+// Projects & Papers
+function trk(){
+  ['p','r'].forEach(k=>{
+    $('#t-'+k).innerHTML=T[k].map((x,i)=>{
+      const stages=SS[k];
+      const stIdx=Math.min(x.s||0,stages.length-1);
+      const checks=k==='p'
+        ?[['spec','Problem & Dataset'],['eval','Metrics & Error Analysis'],['repo','Repo & Demo']]
+        :[['notes','Three-pass Notes'],['code','Baseline Run'],['verified','Results Verified']];
+      x.chk??={};
+      return `<li class="tl-card">
+        <div class="tl-head">
+          <span class="lvl-tag">${esc(x.lvl||(k==='p'?'L2':'Intermediate'))}</span>
+          <button class="chip" data-a="s" data-k="${k}" data-i="${i}" title="Click to advance stage">${esc(stages[stIdx])}</button>
+          <span class="tl-title">${esc(x.t)}</span>
+          <button class="x2" data-a="d" data-k="${k}" data-i="${i}" aria-label="Remove item">×</button>
+        </div>
+        <div class="tl-meta">
+          ${checks.map(([ck,label])=>`<label><input type="checkbox" data-a="c" data-k="${k}" data-i="${i}" data-ck="${ck}" ${x.chk[ck]?'checked':''}> ${esc(label)}</label>`).join('')}
+        </div>
+        <input class="tl-notes" data-a="n" data-k="${k}" data-i="${i}" placeholder="${k==='p'?'Repo URL, dataset, key metric & error insight…':'arXiv link, prerequisites, reproduction delta…'}" value="${esc(x.note||'')}">
+      </li>`;
+    }).join('');
+  });
+}
+
+function addT(k){
+  const inp=$('#i-'+k),lvl=$('#lvl-'+k),v=inp.value.trim();
+  if(!v)return;
+  T[k].push({t:v,s:0,lvl:lvl.value,chk:{},note:''});
+  inp.value='';
+  save();trk();
+}
+
+// Research Notebook
+function renderResearch(){
+  $('#rn-list').innerHTML=RN.length?RN.map((item,i)=>`
+    <li class="tl-card">
+      <div class="tl-head">
+        <span class="lvl-tag">${esc(item.spec)}</span>
+        <span class="tl-title">${esc(item.title)}</span>
+        ${item.cite?`<span class="badge">${esc(item.cite)}</span>`:''}
+        <button class="x2" data-rn-del="${i}" aria-label="Delete research entry">×</button>
+      </div>
+      ${item.eq?`<div class="res-desc"><strong>Equations / Formalism:</strong> <code>${esc(item.eq)}</code></div>`:''}
+      ${item.hyp?`<div class="res-desc"><strong>Hypotheses &amp; Notes:</strong> ${esc(item.hyp)}</div>`:''}
+    </li>`).join(''):'<p class="empty">No research notebook entries yet. Log papers, formalisms, hypotheses, and reproduction ideas above.</p>';
+}
+
+// Experiment Tracker
+function renderExperiments(){
+  $('#ex-body').innerHTML=EX.length?EX.map((e,i)=>`
+    <tr>
+      <td><strong>${esc(e.id)}</strong></td>
+      <td>${esc(e.ds)}</td>
+      <td><code>${esc(e.hp)}</code></td>
+      <td>${esc(e.base||'—')}</td>
+      <td><strong>${esc(e.met)}</strong></td>
+      <td>${esc(e.conc)}</td>
+      <td><button class="x2" data-ex-del="${i}" aria-label="Delete experiment">×</button></td>
+    </tr>`).join(''):'<tr><td colspan="7" class="empty">No experiment runs logged yet.</td></tr>';
+}
+
+// Skills-to-Project Mapping
+function renderSkillsMap(){
+  const projOptions=T.p.map(p=>p.t);
+  $('#sk-body').innerHTML=N.map(n=>{
+    const x=sx(n.id);
+    const assigned=SKM[n.id]||[];
+    const hasApply=x.k.includes(2);
+    return `<tr>
+      <td><button class="ghost" style="padding:3px 8px;font-weight:700" data-id="${esc(n.id)}">${esc(n.t)}</button></td>
+      <td>${esc(H[n.c])}</td>
+      <td>
+        <span class="badge ${hasApply?'ok-b':'warn-b'}">${hasApply?'Applied ✓':'Unapplied'}</span>
+        <span class="badge">${x.k.length}/4 milestones</span>
+      </td>
+      <td>${assigned.length?assigned.map(a=>`<span class="badge ok-b" style="margin-right:4px">${esc(a)}</span>`).join(''):'<span class="stat">No linked project yet</span>'}</td>
+      <td>
+        <select data-skm-id="${esc(n.id)}" aria-label="Link project to ${esc(n.t)}">
+          <option value="">+ Link project…</option>
+          ${projOptions.map(pt=>`<option value="${esc(pt)}" ${assigned.includes(pt)?'selected':''}>${esc(pt)}</option>`).join('')}
+        </select>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// Interview Competency Tracker
+function renderInterview(){
+  $('#iv-grid').innerHTML=IV_DOMAINS.map(d=>{
+    const cur=IV[d.id]||{solved:0,notes:''};
+    const pct=Math.min(100,Math.round(100*(cur.solved||0)/d.target));
+    return `<div class="panel">
+      <h3><span>${esc(d.name)}</span><span class="badge">${cur.solved||0} / ${d.target}</span></h3>
+      <div class="res-desc">${esc(d.desc)}</div>
+      <div class="bar-mini"><i style="width:${pct}%"></i></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
+        <label class="stat" style="margin:0">Completed drills:</label>
+        <input type="number" min="0" max="500" data-iv-num="${esc(d.id)}" value="${cur.solved||0}" style="width:84px">
+        <button class="ghost" style="padding:4px 9px;font-size:12.5px" data-iv-inc="${esc(d.id)}">+1</button>
+      </div>
+      <textarea class="tl-area" data-iv-note="${esc(d.id)}" placeholder="Key patterns, SQL/system design notes, weak spots…">${esc(cur.notes||'')}</textarea>
+    </div>`;
+  }).join('');
+}
+
+// Spaced Repetition System (SM-2 style intervals using local dates)
+function renderSRS(){
+  const today=getLocalDateStr();
+  const due=SRS.filter(c=>c.due<=today);
+  $('#srs-due-summary').textContent=`${due.length} card${due.length===1?'':'s'} due today (${today}) out of ${SRS.length} total cards.`;
+  $('#srs-list').innerHTML=SRS.length?SRS.map((c,i)=>{
+    const isDue=c.due<=today;
+    return `<li class="tl-card">
+      <div class="tl-head">
+        <span class="lvl-tag">${esc(c.cat)}</span>
+        <span class="badge ${isDue?'warn-b':'ok-b'}">${isDue?`Due (${esc(c.due)})`:`Next: ${esc(c.due)}`}</span>
+        <span class="tl-title">${esc(c.front)}</span>
+        <button class="x2" data-srs-del="${i}" aria-label="Delete card">×</button>
+      </div>
+      <div class="res-desc"><strong>Recall / Derivation:</strong> ${esc(c.back)}</div>
+      <div class="tl-meta">
+        <span>Interval: ${c.interval}d · Ease: ${c.ease.toFixed(2)}</span>
+        <button class="ghost" style="padding:2px 8px;font-size:12px" data-srs-rate="${i}" data-q="1">Hard (1d)</button>
+        <button class="ghost" style="padding:2px 8px;font-size:12px" data-srs-rate="${i}" data-q="3">Good</button>
+        <button class="ghost" style="padding:2px 8px;font-size:12px" data-srs-rate="${i}" data-q="5">Easy</button>
+      </div>
+    </li>`;
+  }).join(''):'<p class="empty">No SRS cards yet. Add formulas, definitions, derivations, or concepts above.</p>';
+}
+
+function addDaysLocal(days){
+  const dt=new Date();
+  dt.setDate(dt.getDate()+days);
+  return getLocalDateStr(dt);
+}
+
+// Strict schema validation for backup & restore
+function backupPayload(){
+  return JSON.stringify({
+    schemaVersion:3,
+    exportedAt:new Date().toISOString(),
+    done:[...done],S,T,RN,EX,SKM,IV,SRS,mode,theme
+  },null,2);
+}
+
+function restoreFromString(raw){
+  if(typeof raw!=='string'||!raw.trim())throw new Error('Backup text is empty');
+  const o=JSON.parse(raw);
+  if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('Root must be a JSON object');
+  if(!Number.isInteger(o.schemaVersion)||o.schemaVersion<1||o.schemaVersion>3){
+    throw new Error('Unsupported or missing schemaVersion (expected 1–3)');
+  }
+  if(!Array.isArray(o.done))throw new Error('Field "done" must be an array');
+  if(!o.S||typeof o.S!=='object'||Array.isArray(o.S))throw new Error('Field "S" must be an object');
+  if(!o.T||typeof o.T!=='object'||Array.isArray(o.T)||!Array.isArray(o.T.p)||!Array.isArray(o.T.r)){
+    throw new Error('Field "T" must contain arrays "p" and "r"');
+  }
+
+  const validIds=new Set(N.map(n=>n.id));
+  const cleanDone=new Set();
+  for(const id of o.done){
+    if(typeof id!=='string'||!validIds.has(id))throw new Error(`Invalid topic id in done: ${String(id)}`);
+    cleanDone.add(id);
+  }
+
+  const cleanS={};
+  const intArr=(arr,max,label)=>{
+    if(!Array.isArray(arr))throw new Error(`Field "${label}" must be an array`);
+    return [...new Set(arr.map(v=>{
+      if(!Number.isInteger(v)||v<0||v>=max)throw new Error(`Out-of-range index in "${label}": ${v}`);
+      return v;
+    }))].sort((a,b)=>a-b);
+  };
+
+  for(const [id,val] of Object.entries(o.S)){
+    if(!validIds.has(id))throw new Error(`Unknown topic id in S: ${id}`);
+    if(!val||typeof val!=='object'||Array.isArray(val))throw new Error(`Invalid state object for ${id}`);
+    if(!Number.isInteger(val.c)||val.c<0||val.c>3)throw new Error(`Invalid confidence rating for ${id}`);
+    if(typeof val.v!=='boolean'&&val.v!==0&&val.v!==1)throw new Error(`Invalid revision flag for ${id}`);
+    if(val.rvDate!==undefined&&(typeof val.rvDate!=='string'||(val.rvDate!==''&&!/^\d{4}-\d{2}-\d{2}$/.test(val.rvDate)))){
+      throw new Error(`Invalid rvDate for ${id}`);
+    }
+    if(typeof val.n!=='string')throw new Error(`Notes must be string for ${id}`);
+    cleanS[id]={
+      s:intArr(val.s??[],M[id].s.length,`${id}.s`),
+      x:intArr(val.x??[],PR[id]?PR[id].split(';').length:0,`${id}.x`),
+      k:intArr(val.k??[],4,`${id}.k`),
+      c:val.c,
+      v:val.v?1:0,
+      rvDate:val.rvDate||'',
+      n:val.n.slice(0,10000)
+    };
+  }
+
+  const cleanList=(arr,maxStage,label)=>arr.map((item,idx)=>{
+    if(!item||typeof item!=='object'||Array.isArray(item))throw new Error(`Invalid item at ${label}[${idx}]`);
+    if(typeof item.t!=='string'||!item.t.trim())throw new Error(`Missing title at ${label}[${idx}]`);
+    if(!Number.isInteger(item.s)||item.s<0||item.s>=maxStage)throw new Error(`Invalid stage at ${label}[${idx}]`);
+    if(item.lvl!==undefined&&typeof item.lvl!=='string')throw new Error(`Invalid level at ${label}[${idx}]`);
+    if(item.note!==undefined&&typeof item.note!=='string')throw new Error(`Invalid note at ${label}[${idx}]`);
+    const chk={};
+    if(item.chk!==undefined){
+      if(!item.chk||typeof item.chk!=='object'||Array.isArray(item.chk))throw new Error(`Invalid checklist at ${label}[${idx}]`);
+      for(const [ck,cv] of Object.entries(item.chk)){
+        if(typeof cv!=='boolean')throw new Error(`Checklist flag ${ck} must be boolean at ${label}[${idx}]`);
+        chk[ck]=cv;
+      }
+    }
+    return {t:item.t.trim().slice(0,500),s:item.s,lvl:(item.lvl||'').slice(0,30),chk,note:(item.note||'').slice(0,2000)};
+  });
+
+  const cleanP=cleanList(o.T.p,SS.p.length,'T.p');
+  const cleanR=cleanList(o.T.r,SS.r.length,'T.r');
+  if(o.mode!==undefined&&!VALID_TRACKS.has(o.mode))throw new Error(`Invalid mode: ${o.mode}`);
+  if(o.theme!==undefined&&!['auto','light','dark'].includes(o.theme))throw new Error(`Invalid theme: ${o.theme}`);
+
+  done=cleanDone;
+  S=cleanS;
+  T={p:cleanP,r:cleanR};
+  if(Array.isArray(o.RN))RN=o.RN.filter(x=>x&&typeof x.title==='string').slice(0,200);
+  if(Array.isArray(o.EX))EX=o.EX.filter(x=>x&&typeof x.id==='string').slice(0,500);
+  if(o.SKM&&typeof o.SKM==='object'&&!Array.isArray(o.SKM))SKM=o.SKM;
+  if(o.IV&&typeof o.IV==='object'&&!Array.isArray(o.IV))IV={...IV,...o.IV};
+  if(Array.isArray(o.SRS))SRS=o.SRS.filter(x=>x&&typeof x.front==='string').slice(0,500);
+  if(o.mode)mode=o.mode;
+  if(o.theme){theme=o.theme;applyTheme();}
+
+  save();render();trk();renderResearch();renderExperiments();renderSkillsMap();renderInterview();renderSRS();
+  $('#bt').value=backupPayload();
+  $('#bm').textContent=`Strict validation passed: restored ${done.size} completed topics, ${Object.keys(S).length} topic states, ${T.p.length} projects & ${T.r.length} papers.`;
+}
+
+// Event delegation
+document.addEventListener('click',e=>{
+  const wsBtn=e.target.closest('[data-ws]');
+  if(wsBtn){setWorkspace(wsBtn.dataset.ws);return;}
+
+  const a=e.target.closest('[data-a]');
+  if(a&&a.dataset.a!=='c'&&a.dataset.a!=='n'){
+    const k=a.dataset.k,i=+a.dataset.i;
+    if(a.dataset.a==='a')addT(k);
+    else if(a.dataset.a==='s'){T[k][i].s=(T[k][i].s+1)%SS[k].length;save();trk()}
+    else if(a.dataset.a==='d'){
+      const removed=T[k].splice(i,1)[0];save();trk();renderSkillsMap();
+      showToast(`Removed "${removed.t}".`,()=>{T[k].splice(i,0,removed);save();trk();renderSkillsMap();});
+    }
+    return;
+  }
+
+  // Research add/delete
+  if(e.target.id==='rn-add'){
+    const title=$('#rn-title').value.trim();
+    if(!title)return;
+    RN.unshift({
+      spec:$('#rn-spec').value,
+      title,
+      cite:$('#rn-cite').value.trim(),
+      eq:$('#rn-eq').value.trim(),
+      hyp:$('#rn-hyp').value.trim()
+    });
+    $('#rn-title').value='';$('#rn-cite').value='';$('#rn-eq').value='';$('#rn-hyp').value='';
+    save();renderResearch();return;
+  }
+  const rnDel=e.target.closest('[data-rn-del]');
+  if(rnDel){
+    const i=+rnDel.dataset.rnDel,rem=RN.splice(i,1)[0];
+    save();renderResearch();
+    showToast(`Deleted "${rem.title}".`,()=>{RN.splice(i,0,rem);save();renderResearch();});
+    return;
+  }
+
+  // Experiment add/delete
+  if(e.target.id==='ex-add'){
+    const id=$('#ex-id').value.trim()||`EXP-${String(EX.length+1).padStart(3,'0')}`;
+    const ds=$('#ex-ds').value.trim(),hp=$('#ex-hp').value.trim(),base=$('#ex-base').value.trim(),met=$('#ex-met').value.trim(),conc=$('#ex-conc').value.trim();
+    if(!ds&&!met&&!conc)return;
+    EX.unshift({id,ds,hp,base,met,conc});
+    $('#ex-id').value='';$('#ex-ds').value='';$('#ex-hp').value='';$('#ex-base').value='';$('#ex-met').value='';$('#ex-conc').value='';
+    save();renderExperiments();return;
+  }
+  const exDel=e.target.closest('[data-ex-del]');
+  if(exDel){
+    const i=+exDel.dataset.exDel,rem=EX.splice(i,1)[0];
+    save();renderExperiments();
+    showToast(`Removed run ${rem.id}.`,()=>{EX.splice(i,0,rem);save();renderExperiments();});
+    return;
+  }
+
+  // Interview +1
+  const ivInc=e.target.closest('[data-iv-inc]');
+  if(ivInc){
+    const did=ivInc.dataset.ivInc;
+    IV[did]??={solved:0,notes:''};
+    IV[did].solved=(IV[did].solved||0)+1;
+    save();renderInterview();return;
+  }
+
+  // SRS add / rate / delete
+  if(e.target.id==='srs-add'){
+    const front=$('#srs-front').value.trim(),back=$('#srs-back').value.trim();
+    if(!front||!back)return;
+    SRS.unshift({id:'srs-'+Date.now(),cat:$('#srs-cat').value,front,back,interval:1,ease:2.5,reps:0,due:getLocalDateStr()});
+    $('#srs-front').value='';$('#srs-back').value='';
+    save();renderSRS();return;
+  }
+  const srsRate=e.target.closest('[data-srs-rate]');
+  if(srsRate){
+    const idx=+srsRate.dataset.srsRate,q=+srsRate.dataset.q,card=SRS[idx];
+    if(card){
+      if(q<3){card.reps=0;card.interval=1;card.ease=Math.max(1.3,card.ease-0.2);}
+      else{
+        card.reps=(card.reps||0)+1;
+        if(card.reps===1)card.interval=1;
+        else if(card.reps===2)card.interval=6;
+        else card.interval=Math.round(card.interval*card.ease);
+        if(q===5)card.interval=Math.round(card.interval*1.3);
+        card.ease=Math.max(1.3,card.ease+(0.1-(5-q)*(0.08+(5-q)*0.02)));
+      }
+      card.due=addDaysLocal(card.interval);
+      save();renderSRS();
+    }
+    return;
+  }
+  const srsDel=e.target.closest('[data-srs-del]');
+  if(srsDel){
+    const i=+srsDel.dataset.srsDel,rem=SRS.splice(i,1)[0];
+    save();renderSRS();
+    showToast(`Deleted card "${rem.front}".`,()=>{SRS.splice(i,0,rem);save();renderSRS();});
+    return;
+  }
+
+  const b=e.target.closest('[data-id]');
+  if(b){drawer(b.dataset.id,false,b);return;}
+
+  const id=e.target.id;
+  if(id==='cl'||id==='backdrop')closeDr();
+  else if(id==='tg')flip(open);
+  else if(id==='themeBtn'){
+    const order=['auto','light','dark'];
+    theme=order[(order.indexOf(theme)+1)%order.length];
+    applyTheme();save();requestAnimationFrame(()=>edges());
+  }
+  else if(id==='rf'){$('#q').value='';$('#f').value='all';$('#g').value='all';render()}
+  else if(id==='rs'){rsArm=true;render();$('#rn').focus()}
+  else if(id==='rn'){rsArm=false;render();$('#rs').focus()}
+  else if(id==='ry'){
+    const snap={done:[...done],S:JSON.parse(JSON.stringify(S)),T:JSON.parse(JSON.stringify(T)),mode};
+    rsArm=false;done=new Set();S={};T={p:[],r:[]};if(open)closeDr();save();render();trk();renderSkillsMap();
+    showToast('Progress cleared.',()=>{done=new Set(snap.done);S=snap.S;T=snap.T;mode=snap.mode;save();render();trk();renderSkillsMap();});
+  }
+  else if(id==='tu'&&undoSnap){
+    const fn=undoSnap;undoSnap=null;fn();$('#toast').classList.remove('show');
+  }
+  else if(id==='rb'){
+    try{restoreFromString($('#bt').value)}
+    catch(err){$('#bm').textContent=`Restore failed: ${err.message}`}
+  }
+  else if(id==='dl'){
+    const blob=new Blob([backupPayload()],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;link.download=`ai-ml-path-backup-${getLocalDateStr()}.json`;link.click();
+    URL.revokeObjectURL(url);
+    $('#bm').textContent='Downloaded schemaVersion 3 JSON backup.';
+  }
+});
+
+document.addEventListener('change',e=>{
+  const a=e.target.closest('[data-a="c"]');
+  if(a){
+    const k=a.dataset.k,i=+a.dataset.i,ck=a.dataset.ck;
+    T[k][i].chk??={};
+    T[k][i].chk[ck]=e.target.checked;
+    save();
+  }
+  const skmSel=e.target.closest('[data-skm-id]');
+  if(skmSel){
+    const tid=skmSel.dataset.skmId,val=skmSel.value;
+    SKM[tid]??=[];
+    if(val&&!SKM[tid].includes(val))SKM[tid].push(val);
+    save();renderSkillsMap();
+  }
+  const ivNum=e.target.closest('[data-iv-num]');
+  if(ivNum){
+    const did=ivNum.dataset.ivNum;
+    IV[did]??={solved:0,notes:''};
+    IV[did].solved=Math.max(0,parseInt(ivNum.value,10)||0);
+    save();renderInterview();
+  }
+});
+
+document.addEventListener('input',e=>{
+  const a=e.target.closest('[data-a="n"]');
+  if(a){
+    const k=a.dataset.k,i=+a.dataset.i;
+    T[k][i].note=e.target.value;
+    save();
+  }
+  const ivNote=e.target.closest('[data-iv-note]');
+  if(ivNote){
+    const did=ivNote.dataset.ivNote;
+    IV[did]??={solved:0,notes:''};
+    IV[did].notes=ivNote.value;
+    save();
+  }
+});
+
+$('#cols').addEventListener('pointerover',e=>{const n=e.target.closest('.n');if(n)edges(n.dataset.id)});
+$('#cols').addEventListener('pointerout',e=>{if(e.target.closest('.n')&&!e.relatedTarget?.closest('.n'))edges(null)});
+$('#cols').addEventListener('focusin',e=>{const n=e.target.closest('.n');if(n)edges(n.dataset.id)});
+$('#cols').addEventListener('focusout',e=>{if(e.target.closest('.n')&&!e.relatedTarget?.closest('.n'))edges(null)});
+$('.scroll').addEventListener('scroll',()=>requestAnimationFrame(()=>edges()),{passive:true});
+
+$('#ul').addEventListener('change',e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{restoreFromString(String(reader.result||''))}
+    catch(err){$('#bm').textContent=`Invalid backup file: ${err.message}`}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+});
+
+$('#dr').addEventListener('change',e=>{
+  if(!open)return;
+  const t=e.target,x=sx(open);
+  if(t.dataset.x!==undefined){const i=+t.dataset.x;x.x=t.checked?[...new Set([...x.x,i])]:x.x.filter(j=>j!==i)}
+  else if(t.dataset.m!==undefined){const i=+t.dataset.m;x.k=t.checked?[...new Set([...x.k,i])].sort((a,b)=>a-b):x.k.filter(j=>j!==i)}
+  else if(t.dataset.i!==undefined){const i=+t.dataset.i;x.s=t.checked?[...new Set([...x.s,i])]:x.s.filter(j=>j!==i);$('#sc').textContent=`(${x.s.length}/${M[open].s.length})`}
+  else if(t.id==='cf')x.c=+t.value;
+  else if(t.id==='rv')x.v=t.checked?1:0;
+  else if(t.id==='rvd')x.rvDate=t.value;
+  else return;
+  save();render();
+});
+
+$('#dr').addEventListener('input',e=>{
+  if(open&&e.target.id==='nt'){sx(open).n=e.target.value;save()}
+});
+
+['core','intern','ft','mle','res','all'].forEach(tr=>{
+  $('#t-'+tr).onclick=()=>{mode=tr;save();render()};
+});
+
+$('#q').oninput=render;$('#f').onchange=render;$('#g').onchange=render;
+$('#bk').addEventListener('toggle',()=>{if($('#bk').open){$('#bt').value=backupPayload();$('#bm').textContent=''}requestAnimationFrame(()=>edges())});
+['p','r'].forEach(k=>$('#i-'+k).addEventListener('keydown',e=>{if(e.key==='Enter')addT(k)}));
+
+document.addEventListener('keydown',e=>{
+  trapFocus(e);
+  if(e.key==='Escape'){
+    if(open)closeDr();
+    else if(rsArm){rsArm=false;render();$('#rs').focus()}
+  }
+});
+
+addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>requestAnimationFrame(()=>edges()),80)});
+document.fonts?.ready.then(()=>edges());
+setWorkspace(activeWs);
+render();trk();
+</script>
+</body>
+</html>
